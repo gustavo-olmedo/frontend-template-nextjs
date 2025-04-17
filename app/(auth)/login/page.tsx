@@ -1,18 +1,41 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useActionState, useEffect, useState } from "react";
+import { toast } from "sonner";
 
 import { AuthForm } from "@/components/auth-form";
 import { SubmitButton } from "@/components/submit-button";
+import { login, LoginActionState } from "../actions";
 
 export default function Page() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [email, setEmail] = useState("");
   const [isSuccessful, setIsSuccessful] = useState(false);
+  const [state, formAction] = useActionState<LoginActionState, FormData>(
+    login,
+    {
+      status: "idle",
+    }
+  );
+
+  useEffect(() => {
+    if (state.status === "failed") {
+      toast.error("Invalid credentials!");
+    } else if (state.status === "invalid_data") {
+      toast.error("Failed validating your submission!");
+    } else if (state.status === "success") {
+      setIsSuccessful(true);
+      const redirectPath = searchParams.get("redirect") ?? "/";
+      router.push(redirectPath);
+    }
+  }, [state.status, router]);
 
   const handleSubmit = (formData: FormData) => {
-    console.log("handle submit");
+    setEmail(formData.get("email") as string);
+    formAction(formData);
   };
 
   return (
