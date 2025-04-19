@@ -4,10 +4,7 @@ import type { NextRequest } from "next/server";
 export function middleware(request: NextRequest) {
   const jwt = request.cookies.get("jwt")?.value;
 
-  // TODO add list of protected routes
-  const isProtectedRoute = request.nextUrl.pathname.startsWith("/dashboard");
-
-  if (isProtectedRoute && !jwt) {
+  if (!jwt) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("redirect", request.nextUrl.pathname);
     return NextResponse.redirect(loginUrl);
@@ -15,3 +12,7 @@ export function middleware(request: NextRequest) {
 
   return NextResponse.next();
 }
+
+export const config = {
+  matcher: ["/((?!login|register$).*)"],
+};
