@@ -13,6 +13,15 @@ export function middleware(request: NextRequest) {
   return NextResponse.next();
 }
 
+// ✅ Run the middleware on all routes EXCEPT:
+// Static files (/_next/static)
+// Optimized images (/_next/image)
+// The favicon (/favicon.ico)
+// Public auth pages (/login, /register)
+// Auth-related API routes (/api/auth and /api/login)
+
 export const config = {
-  matcher: ["/((?!login|register$).*)"],
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|login|register|api/auth|api/login).*)",
+  ],
 };
