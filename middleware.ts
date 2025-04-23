@@ -18,10 +18,10 @@ export function middleware(request: NextRequest) {
 // Optimized images (/_next/image)
 // The favicon (/favicon.ico)
 // Public auth pages (/login, /register)
-// Auth-related API routes (/api/auth and /api/login)
+// Auth-related API routes (/api/auth, /api/register and /api/login)
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|login|register|api/auth|api/login).*)",
+    "/((?!_next/static|_next/image|favicon.ico|login|register|api/auth|api/login|api/register).*)",
   ],
 };
