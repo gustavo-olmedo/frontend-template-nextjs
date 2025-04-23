@@ -28,7 +28,7 @@ export default function Page() {
       toast.error("Failed validating your submission!");
     } else if (state.status === "success") {
       setIsSuccessful(true);
-      const redirectPath = searchParams.get("redirect") ?? "/";
+      const redirectPath = searchParams.get("redirect") ?? "/dashboard";
       router.push(redirectPath);
     }
   }, [state.status, router]);
