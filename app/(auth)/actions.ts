@@ -53,16 +53,16 @@ export const login = async (
 
 const registerFormSchema = z
   .object({
-    firstname: z.string(),
-    lastname: z.string(),
+    firstName: z.string(),
+    lastName: z.string(),
     email: z.string().email(),
     password: z.string().min(5),
-    confirmPassword: z.string().min(5),
+    passwordConfirm: z.string().min(5),
   })
-  .refine((data) => data.password === data.confirmPassword, {
+  .refine((data) => data.password === data.passwordConfirm, {
     message:
       "Passwords do not match. Please re-enter your passwords and submit the form again",
-    path: ["password", "confirmPassword"],
+    path: ["password", "passwordConfirm"],
   });
 
 export interface RegisterActionState {
@@ -83,11 +83,11 @@ export const register = async (
 ): Promise<RegisterActionState> => {
   try {
     const form = {
-      firstname: formData.get("firstname"),
-      lastname: formData.get("lastname"),
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
       email: formData.get("email"),
       password: formData.get("password"),
-      confirmPassword: formData.get("confirmPassword"),
+      passwordConfirm: formData.get("passwordConfirm"),
     };
 
     const validatedValues = registerFormSchema.safeParse(form);
@@ -104,8 +104,7 @@ export const register = async (
     const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify(validatedValues),
+      body: JSON.stringify(validatedValues.data),
     });
 
     if (!res.ok) return { status: "failed" };
