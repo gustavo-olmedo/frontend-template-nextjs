@@ -50,3 +50,72 @@ export const login = async (
     return { status: "failed" };
   }
 };
+
+const registerFormSchema = z
+  .object({
+    firstname: z.string(),
+    lastname: z.string(),
+    email: z.string().email(),
+    password: z.string().min(5),
+    confirmPassword: z.string().min(5),
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message:
+      "Passwords do not match. Please re-enter your passwords and submit the form again",
+    path: ["password", "confirmPassword"],
+  });
+
+export interface RegisterActionState {
+  status:
+    | "idle"
+    | "in_progress"
+    | "success"
+    | "failed"
+    | "user_exists"
+    | "passwords_not_match"
+    | "invalid_data";
+  message?: string;
+}
+
+export const register = async (
+  _: RegisterActionState,
+  formData: FormData
+): Promise<RegisterActionState> => {
+  try {
+    const form = {
+      firstname: formData.get("firstname"),
+      lastname: formData.get("lastname"),
+      email: formData.get("email"),
+      password: formData.get("password"),
+      confirmPassword: formData.get("confirmPassword"),
+    };
+
+    const validatedValues = registerFormSchema.safeParse(form);
+
+    if (!validatedValues.success) {
+      // TODO render correct message based on the input error
+      // const message = validatedValues.error.issues[0]?.message;
+      return {
+        status: "invalid_data",
+        // message
+      };
+    }
+
+    const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify(validatedValues),
+    });
+
+    if (!res.ok) return { status: "failed" };
+
+    return { status: "success" };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return { status: "invalid_data" };
+    }
+
+    return { status: "failed" };
+  }
+};
