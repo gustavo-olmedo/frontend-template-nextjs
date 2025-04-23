@@ -18,19 +18,19 @@ export function SignUpForm({
     <Form action={action} className="flex flex-col gap-4 px-4 sm:px-16">
       <div className="flex flex-col gap-2">
         <Label
-          htmlFor="firstname"
+          htmlFor="firstName"
           className="text-zinc-600 font-normal dark:text-zinc-400"
         >
           Firstname
         </Label>
 
         <Input
-          id="firstname"
-          name="firstname"
+          id="firstName"
+          name="firstName"
           className="bg-muted text-md md:text-sm"
           type="text"
           placeholder="firstname"
-          autoComplete="firstname"
+          autoComplete="firstName"
           required
           autoFocus
         />
@@ -38,19 +38,19 @@ export function SignUpForm({
 
       <div className="flex flex-col gap-2">
         <Label
-          htmlFor="lastname"
+          htmlFor="lastName"
           className="text-zinc-600 font-normal dark:text-zinc-400"
         >
           Lastname
         </Label>
 
         <Input
-          id="lastname"
-          name="lastname"
+          id="lastName"
+          name="lastName"
           className="bg-muted text-md md:text-sm"
           type="text"
           placeholder="lastname"
-          autoComplete="lastname"
+          autoComplete="lastName"
           required
         />
       </div>
@@ -95,15 +95,15 @@ export function SignUpForm({
 
       <div className="flex flex-col gap-2">
         <Label
-          htmlFor="confirmPassword"
+          htmlFor="passwordConfirm"
           className="text-zinc-600 font-normal dark:text-zinc-400"
         >
           Confirm Password
         </Label>
 
         <Input
-          id="confirmPassword"
-          name="confirmPassword"
+          id="passwordConfirm"
+          name="passwordConfirm"
           className="bg-muted text-md md:text-sm"
           placeholder="confirm password"
           type="password"
