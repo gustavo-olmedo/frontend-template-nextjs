@@ -31,9 +31,9 @@ export default function Page() {
     } else if (state.status === "invalid_data") {
       toast.error(state.message || "Failed validating your submission!");
     } else if (state.status === "success") {
-      toast.success("Account created successfully");
+      toast.success("Account ready! go ahead and sign in!");
       setIsSuccessful(true);
-      router.push("/dashboard");
+      router.push("/login");
     }
   }, [state, router]);
 
