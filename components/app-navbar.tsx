@@ -1,4 +1,4 @@
-import { Book, Menu, Sunset, Trees, Zap } from "lucide-react";
+import { Book, LogOut, Menu, Sunset, Trees, Zap } from "lucide-react";
 
 import {
   Accordion,
@@ -22,6 +22,8 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import Link from "next/link";
+import { NavUserDropdownMenu } from "./nav-user-dropdown-menu";
 
 interface MenuItem {
   title: string;
@@ -31,7 +33,7 @@ interface MenuItem {
   items?: MenuItem[];
 }
 
-interface Navbar1Props {
+interface AppNavbarProps {
   logo?: {
     url: string;
     src: string;
@@ -51,9 +53,9 @@ interface Navbar1Props {
   };
 }
 
-const Navbar1 = ({
+const AppNavbar = ({
   logo = {
-    url: "https://www.shadcnblockss.com",
+    url: "/",
     src: "https://shadcnblocks.com/images/block/logos/shadcnblockscom-icon.svg",
     alt: "logo",
     title: "Shadcnblocks.com",
@@ -134,7 +136,14 @@ const Navbar1 = ({
     login: { title: "Login", url: "#" },
     signup: { title: "Sign up", url: "#" },
   },
-}: Navbar1Props) => {
+}: AppNavbarProps) => {
+  const data = {
+    user: {
+      name: "Gustavo Olmedo",
+      email: "golmedo@mail.com",
+      avatar: "/avatars/shadcn.jpg",
+    },
+  };
   return (
     <section className="py-4 w-full h-16 fixed top-0 left-0 bg-sidebar shadow z-20">
       <div className="px-3 w-full">
@@ -143,7 +152,13 @@ const Navbar1 = ({
           <div className="flex items-center gap-6">
             {/* Logo */}
             <a href={logo.url} className="flex items-center gap-2">
-              <img src={logo.src} className="max-h-8" alt={logo.alt} />
+              <img
+                src={logo.src}
+                className="max-h-8 min-h-8"
+                alt={logo.alt}
+                width={32} // Tailwind's `h-8` = 2rem = 32px
+                height={32}
+              />
               <span className="text-lg font-semibold tracking-tighter">
                 {logo.title}
               </span>
@@ -157,12 +172,7 @@ const Navbar1 = ({
             </div>
           </div>
           <div className="flex gap-2">
-            <Button asChild variant="outline" size="sm">
-              <a href={auth.login.url}>{auth.login.title}</a>
-            </Button>
-            <Button asChild size="sm">
-              <a href={auth.signup.url}>{auth.signup.title}</a>
-            </Button>
+            <NavUserDropdownMenu user={data.user} />
           </div>
         </nav>
 
@@ -203,6 +213,13 @@ const Navbar1 = ({
                     <Button asChild>
                       <a href={auth.signup.url}>{auth.signup.title}</a>
                     </Button>
+                    <Link
+                      href="/register"
+                      className="flex align-middle justify-center font-semibold text-gray-800 hover:underline dark:text-zinc-200"
+                    >
+                      <LogOut />
+                      Log out
+                    </Link>
                   </div>
                 </div>
               </SheetContent>
@@ -286,4 +303,4 @@ const SubMenuLink = ({ item }: { item: MenuItem }) => {
   );
 };
 
-export { Navbar1 };
+export { AppNavbar };
