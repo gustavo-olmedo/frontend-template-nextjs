@@ -1,5 +1,5 @@
 import { AppSidebar } from "@/components/app-sidebar";
-import { Navbar1 } from "@/components/app-navbar";
+import { AppNavbar } from "@/components/app-navbar";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -18,9 +18,9 @@ import {
 export default function Page() {
   return (
     <div className="relative flex min-h-screen">
-      <Navbar1 />
+      <AppNavbar />
       <SidebarProvider>
-        <AppSidebar className="mt-16" />
+        <AppSidebar id="app-sidebar" className="mt-16" />
         <SidebarInset className="mt-16">
           <header className="flex h-16 shrink-0 items-center gap-2 transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
             <div className="flex items-center gap-2 px-4">
