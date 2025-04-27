@@ -8,13 +8,15 @@ export const {
   signOut,
 } = NextAuth({
   providers: [],
-
   callbacks: {
     async session({ session }: { session: Session }) {
       const cookieStore = await cookies();
       const jwt = cookieStore.get("jwt")?.value;
 
-      if (!jwt) return session;
+      if (!jwt) {
+        console.warn("[auth] No JWT cookie found");
+        return session;
+      }
 
       try {
         const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/user`, {
@@ -37,6 +39,7 @@ export const {
         return session;
       } catch (err) {
         console.error("[auth] JWT verify failed:", err);
+        cookieStore.set("jwt", "");
         return session;
       }
     },
