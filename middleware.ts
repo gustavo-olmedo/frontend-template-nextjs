@@ -1,16 +1,26 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { decodeJwt } from "jose";
 
 export function middleware(request: NextRequest) {
   const jwt = request.cookies.get("jwt")?.value;
 
-  if (!jwt) {
-    const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("redirect", request.nextUrl.pathname);
-    return NextResponse.redirect(loginUrl);
+  if (!jwt || isTokenExpired(jwt)) {
+    return redirectToLogin(request);
   }
 
   return NextResponse.next();
+}
+
+function isTokenExpired(jwt: string): boolean {
+  const payload = decodeJwt(jwt);
+  return payload.exp !== undefined && Date.now() >= payload.exp * 1000;
+}
+
+function redirectToLogin(request: NextRequest) {
+  const loginUrl = new URL("/login", request.url);
+  loginUrl.searchParams.set("redirect", request.nextUrl.pathname);
+  return NextResponse.redirect(loginUrl);
 }
 
 // ✅ Run the middleware on all routes EXCEPT:
