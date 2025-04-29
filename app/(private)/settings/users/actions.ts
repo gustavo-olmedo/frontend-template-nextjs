@@ -4,9 +4,10 @@ import { User } from "@/types/user";
 import { cookies } from "next/headers";
 import { z } from "zod";
 
-// const usersFilterSchema = z.object({
-//   search: z.string().optional(),
-// });
+const usersFilterSchema = z.object({
+  search: z.string().optional(),
+  page: z.string().optional(),
+});
 
 export interface GetUsersActionState {
   status: "idle" | "in_progress" | "success" | "failed" | "invalid_data";
@@ -24,12 +25,14 @@ export const getUsers = async (
   formData: FormData
 ): Promise<GetUsersActionState> => {
   try {
-    // const values = usersFilterSchema.parse({
-    //   search: formData.get("search") || undefined,
-    // });
+    const values = usersFilterSchema.parse({
+      search: formData.get("search") || undefined,
+      page: formData.get("page") || undefined,
+    });
 
-    // const searchParams = new URLSearchParams();
-    // if (values.search) searchParams.append("search", values.search);
+    const searchParams = new URLSearchParams();
+    if (values.search) searchParams.append("search", values.search);
+    if (values.page) searchParams.append("page", values.page);
 
     const cookieStore = await cookies();
     const jwt = cookieStore.get("jwt")?.value;
@@ -39,7 +42,9 @@ export const getUsers = async (
     }
 
     const res = await fetch(
-      `${process.env.NEXT_PUBLIC_APP_URL}/api/settings/users`, //?${searchParams.toString()}`,
+      `${
+        process.env.NEXT_PUBLIC_APP_URL
+      }/api/settings/users?${searchParams.toString()}`,
       {
         method: "GET",
         headers: {
