@@ -1,5 +1,5 @@
 import { cookies } from "next/headers";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
 export async function GET(request: Request) {
   const cookieStore = cookies();
@@ -35,4 +35,27 @@ export async function GET(request: Request) {
       { status: 500 }
     );
   }
+}
+
+export async function POST(req: NextRequest) {
+  const cookieStore = cookies();
+  const jwt = (await cookieStore).get("jwt")?.value;
+
+  if (!jwt) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+
+  const body = await req.json();
+
+  const res = await fetch(`${process.env.BACKEND_URL}/api/users`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Cookie: `jwt=${jwt}` },
+    body: JSON.stringify(body),
+  });
+
+  const data = await res.json();
+
+  const response = NextResponse.json(data, { status: res.status });
+
+  return response;
 }
