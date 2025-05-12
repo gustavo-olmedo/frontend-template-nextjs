@@ -2,6 +2,7 @@
 
 import { User } from "@/types/user";
 import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 
 const usersFilterSchema = z.object({
@@ -65,5 +66,86 @@ export const getUsers = async (
 
     console.error("Error fetching users:", error);
     return { status: "failed", message: "Unexpected error fetching users" };
+  }
+};
+
+const createUserFormSchema = z
+  .object({
+    firstName: z.string(),
+    lastName: z.string(),
+    email: z.string().email(),
+    password: z.string().min(5),
+    passwordConfirm: z.string().min(5),
+    roleUUID: z.string(),
+  })
+  .refine((data) => data.password === data.passwordConfirm, {
+    message:
+      "Passwords do not match. Please re-enter your passwords and submit the form again",
+    path: ["password", "passwordConfirm"],
+  });
+
+export interface CreateUserActionState {
+  status:
+    | "idle"
+    | "in_progress"
+    | "success"
+    | "failed"
+    | "user_exists"
+    | "passwords_not_match"
+    | "invalid_data";
+  message?: string;
+}
+
+export const create = async (
+  _: CreateUserActionState,
+  formData: FormData
+): Promise<CreateUserActionState> => {
+  const cookieStore = cookies();
+  const jwt = (await cookieStore).get("jwt")?.value;
+
+  if (!jwt) {
+    // Redirect to login if no JWT
+    redirect("/login");
+  }
+
+  try {
+    const form = {
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      email: formData.get("email"),
+      password: formData.get("password"),
+      passwordConfirm: formData.get("passwordConfirm"),
+      roleUUID: "10e80404-89de-4329-be1a-f5a278ef45c4", //formData.get("roleUUID"),
+    };
+
+    const validatedValues = createUserFormSchema.safeParse(form);
+
+    if (!validatedValues.success) {
+      // TODO render correct message based on the input error
+      // const message = validatedValues.error.issues[0]?.message;
+      return {
+        status: "invalid_data",
+        // message
+      };
+    }
+
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_APP_URL}/api/settings/users`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Cookie: `jwt=${jwt}` },
+        body: JSON.stringify(validatedValues.data),
+      }
+    );
+
+    if (!res.ok) return { status: "failed" };
+
+    return { status: "success" };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return { status: "invalid_data" };
+    }
+
+    return { status: "failed" };
   }
 };
