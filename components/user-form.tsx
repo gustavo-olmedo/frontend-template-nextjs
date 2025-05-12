@@ -123,8 +123,8 @@ export function UserForm({
         >
           Role
         </Label>
-        <Select>
-          <SelectTrigger id="role" aria-label="Role">
+        <Select name="roleUUID">
+          <SelectTrigger id="roleUUID" aria-label="Role">
             <SelectValue placeholder="Role" />
           </SelectTrigger>
           <SelectContent>
