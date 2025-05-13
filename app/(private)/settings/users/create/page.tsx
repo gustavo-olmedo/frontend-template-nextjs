@@ -7,18 +7,25 @@ import { toast } from "sonner";
 import { SubmitButton } from "@/components/submit-button";
 import { UserForm } from "@/components/user-form";
 import Link from "next/link";
-import { create, CreateUserActionState } from "../actions";
+import { create, CreateUserActionState, getRoles } from "../actions";
+import { Role } from "@/types/role";
 
 export default function Page() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [isSuccessful, setIsSuccessful] = useState(false);
+  const [roles, setRoles] = useState<Role[]>();
   const [state, formAction] = useActionState<CreateUserActionState, FormData>(
     create,
     {
       status: "idle",
     }
   );
+
+  const handleSubmit = (formData: FormData) => {
+    setEmail(formData.get("email") as string);
+    formAction(formData);
+  };
 
   useEffect(() => {
     if (state.status === "failed") {
@@ -32,10 +39,14 @@ export default function Page() {
     }
   }, [state.status, router]);
 
-  const handleSubmit = (formData: FormData) => {
-    setEmail(formData.get("email") as string);
-    formAction(formData);
-  };
+  useEffect(() => {
+    const loadRoles = async () => {
+      const result = await getRoles();
+      setRoles(result.data);
+    };
+
+    loadRoles();
+  }, []);
 
   return (
     <div className="flex items-start pt-12 md:pt-0 md:items-center justify-center bg-background">
@@ -45,7 +56,7 @@ export default function Page() {
             Create User
           </h3>
         </div>
-        <UserForm action={handleSubmit} defaultEmail={email}>
+        <UserForm action={handleSubmit} defaultEmail={email} roles={roles}>
           <SubmitButton isSuccessful={isSuccessful}>Create</SubmitButton>
           <Link
             href="/settings/users"
