@@ -1,6 +1,12 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useState } from "react";
+import {
+  startTransition,
+  useActionState,
+  useEffect,
+  useMemo,
+  useState,
+} from "react";
 import { toast } from "sonner";
 import { Pencil, Plus, Trash } from "lucide-react";
 import { ColumnDef } from "@tanstack/react-table";
@@ -69,7 +75,11 @@ export default function UsersPage() {
             <Button
               variant="ghost"
               size="icon"
-              onClick={() => console.log("Edit user", user.uuid)}
+              className="cursor-pointer"
+              onClick={() => {
+                router.push("/settings/users/update");
+                console.log("Edit user", user.uuid);
+              }}
             >
               <Pencil className="h-4 w-4" />
               <span className="sr-only">Edit</span>
@@ -78,7 +88,7 @@ export default function UsersPage() {
               variant="ghost"
               size="icon"
               onClick={() => console.log("Delete user", user.uuid)}
-              className="text-red-600 hover:text-red-800"
+              className="text-red-600 hover:text-red-800 cursor-pointer"
             >
               <Trash className="h-4 w-4" />
               <span className="sr-only">Delete</span>
