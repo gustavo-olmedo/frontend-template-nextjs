@@ -1,5 +1,6 @@
 "use server";
 
+import { Role } from "@/types/role";
 import { User } from "@/types/user";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -115,7 +116,7 @@ export const create = async (
       email: formData.get("email"),
       password: formData.get("password"),
       passwordConfirm: formData.get("passwordConfirm"),
-      roleUUID: "10e80404-89de-4329-be1a-f5a278ef45c4", //formData.get("roleUUID"),
+      roleUUID: formData.get("roleUUID"),
     };
 
     const validatedValues = createUserFormSchema.safeParse(form);
@@ -147,5 +148,43 @@ export const create = async (
     }
 
     return { status: "failed" };
+  }
+};
+
+export interface GetRolesActionState {
+  status: "idle" | "in_progress" | "success" | "failed" | "invalid_data";
+  message?: string;
+  data?: Role[];
+}
+
+export const getRoles = async (): Promise<GetRolesActionState> => {
+  try {
+    const cookieStore = await cookies();
+    const jwt = cookieStore.get("jwt")?.value;
+
+    if (!jwt) {
+      return { status: "failed", message: "Missing authentication token" };
+    }
+
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_APP_URL}/api/settings/roles`,
+      {
+        method: "GET",
+        headers: {
+          Cookie: `jwt=${jwt}`,
+        },
+      }
+    );
+
+    if (!res.ok) {
+      return { status: "failed", message: "Failed fetching roles" };
+    }
+
+    const roles = await res.json();
+
+    return { status: "success", data: roles };
+  } catch (error) {
+    console.error("Error fetching roles:", error);
+    return { status: "failed", message: "Unexpected error fetching roles" };
   }
 };
