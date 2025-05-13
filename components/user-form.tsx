@@ -9,16 +9,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "./ui/select";
+import { Role } from "@/types/role";
 
 export function UserForm({
   action,
   children,
+  roles,
 }: {
   action: NonNullable<
     string | ((formData: FormData) => void | Promise<void>) | undefined
   >;
   children: React.ReactNode;
   defaultEmail?: string;
+  roles?: Role[];
 }) {
   return (
     <Form action={action} className="flex flex-col gap-4 px-4 sm:px-16">
@@ -124,12 +127,19 @@ export function UserForm({
           Role
         </Label>
         <Select name="roleUUID">
-          <SelectTrigger id="roleUUID" aria-label="Role">
+          <SelectTrigger id="roleUUID" aria-label="Role" className="capitalize">
             <SelectValue placeholder="Role" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="1">Admin</SelectItem>
-            <SelectItem value="2">Regular</SelectItem>
+            {roles?.map((role) => (
+              <SelectItem
+                value={role.uuid}
+                className="capitalize"
+                key={role.uuid}
+              >
+                {role.name}
+              </SelectItem>
+            ))}
           </SelectContent>
         </Select>
       </div>
