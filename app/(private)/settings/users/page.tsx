@@ -77,7 +77,7 @@ export default function UsersPage() {
               size="icon"
               className="cursor-pointer"
               onClick={() => {
-                router.push("/settings/users/update");
+                router.push(`/settings/users/update?uuid=${user.uuid}`);
                 console.log("Edit user", user.uuid);
               }}
             >
