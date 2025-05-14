@@ -151,6 +151,72 @@ export const create = async (
   }
 };
 
+const updateUserFormSchema = z.object({
+  uuid: z.string(),
+  firstName: z.string(),
+  lastName: z.string(),
+  email: z.string().email(),
+  roleUUID: z.string(),
+});
+
+export interface UpdateUserActionState {
+  status: "idle" | "in_progress" | "success" | "failed" | "invalid_data";
+  message?: string;
+}
+
+export const updateInfo = async (
+  _: UpdateUserActionState,
+  formData: FormData
+): Promise<UpdateUserActionState> => {
+  const cookieStore = cookies();
+  const jwt = (await cookieStore).get("jwt")?.value;
+
+  if (!jwt) {
+    // Redirect to login if no JWT
+    redirect("/login");
+  }
+
+  try {
+    const form = {
+      uuid: formData.get("uuid"),
+      firstName: formData.get("firstName"),
+      lastName: formData.get("lastName"),
+      email: formData.get("email"),
+      roleUUID: formData.get("roleUUID"),
+    };
+
+    const validatedValues = updateUserFormSchema.safeParse(form);
+
+    if (!validatedValues.success) {
+      // TODO render correct message based on the input error
+      // const message = validatedValues.error.issues[0]?.message;
+      return {
+        status: "invalid_data",
+        // message
+      };
+    }
+    const uuid = validatedValues.data.uuid;
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_APP_URL}/api/settings/users`,
+      {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", Cookie: `jwt=${jwt}` },
+        body: JSON.stringify(validatedValues.data),
+      }
+    );
+
+    if (!res.ok) return { status: "failed" };
+
+    return { status: "success" };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return { status: "invalid_data" };
+    }
+
+    return { status: "failed" };
+  }
+};
+
 export interface GetRolesActionState {
   status: "idle" | "in_progress" | "success" | "failed" | "invalid_data";
   message?: string;
@@ -186,5 +252,45 @@ export const getRoles = async (): Promise<GetRolesActionState> => {
   } catch (error) {
     console.error("Error fetching roles:", error);
     return { status: "failed", message: "Unexpected error fetching roles" };
+  }
+};
+
+export interface GetUserActionState {
+  status: "idle" | "in_progress" | "success" | "failed" | "invalid_data";
+  message?: string;
+  data?: User;
+}
+
+export const getUserByUUID = async (
+  uuid: string
+): Promise<GetUserActionState> => {
+  try {
+    const cookieStore = await cookies();
+    const jwt = cookieStore.get("jwt")?.value;
+
+    if (!jwt) {
+      return { status: "failed", message: "Missing authentication token" };
+    }
+
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_APP_URL}/api/settings/users/${uuid}`,
+      {
+        method: "GET",
+        headers: {
+          Cookie: `jwt=${jwt}`,
+        },
+      }
+    );
+
+    if (!res.ok) {
+      return { status: "failed", message: "Failed fetching roles" };
+    }
+
+    const user = await res.json();
+
+    return { status: "success", data: user };
+  } catch (error) {
+    console.error("Error fetching roles:", error);
+    return { status: "failed", message: "Unexpected error fetching user" };
   }
 };
