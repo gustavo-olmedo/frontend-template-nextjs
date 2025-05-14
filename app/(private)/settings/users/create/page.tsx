@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -12,7 +12,6 @@ import { Role } from "@/types/role";
 
 export default function Page() {
   const router = useRouter();
-  const [email, setEmail] = useState("");
   const [isSuccessful, setIsSuccessful] = useState(false);
   const [roles, setRoles] = useState<Role[]>();
   const [state, formAction] = useActionState<CreateUserActionState, FormData>(
@@ -23,7 +22,6 @@ export default function Page() {
   );
 
   const handleSubmit = (formData: FormData) => {
-    setEmail(formData.get("email") as string);
     formAction(formData);
   };
 
@@ -56,7 +54,7 @@ export default function Page() {
             Create User
           </h3>
         </div>
-        <UserForm action={handleSubmit} defaultEmail={email} roles={roles}>
+        <UserForm action={handleSubmit} roles={roles}>
           <SubmitButton isSuccessful={isSuccessful}>Create</SubmitButton>
           <Link
             href="/settings/users"
