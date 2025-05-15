@@ -15,8 +15,9 @@ import { DataTable } from "@/components/data-table";
 import { User } from "@/types/user";
 import { Button } from "@/components/ui/button";
 
-import { GetUsersActionState, getUsers } from "./actions";
+import { GetUsersActionState, deleteUser, getUsers } from "./actions";
 import { useRouter, useSearchParams } from "next/navigation";
+import { RemoveDialog } from "@/components/remove-dialog";
 
 export default function UsersPage() {
   const router = useRouter();
@@ -78,26 +79,64 @@ export default function UsersPage() {
               className="cursor-pointer"
               onClick={() => {
                 router.push(`/settings/users/update?uuid=${user.uuid}`);
-                console.log("Edit user", user.uuid);
               }}
             >
               <Pencil className="h-4 w-4" />
               <span className="sr-only">Edit</span>
             </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={() => console.log("Delete user", user.uuid)}
-              className="text-red-600 hover:text-red-800 cursor-pointer"
-            >
-              <Trash className="h-4 w-4" />
-              <span className="sr-only">Delete</span>
-            </Button>
+            <RemoveDialog
+              title="Remove this user?"
+              description={`This will permanently delete the user ${user.firstName} ${user.lastName} (${user.email}) and all associated data. This action cannot be undone.`}
+              onConfirm={async () => {
+                const result = await deleteUser(user.uuid);
+                if (result.status === "success") {
+                  toast.success(`User deleted successfully!`);
+                  loadUsers();
+                } else {
+                  toast.error(
+                    result.message ? result.message : `Error deleting user.`
+                  );
+                }
+              }}
+              trigger={
+                <Button
+                  variant="ghost"
+                  size="icon"
+                  className="text-red-600 hover:text-red-800 cursor-pointer"
+                >
+                  <Trash className="h-4 w-4" />
+                  <span className="sr-only">Delete</span>
+                </Button>
+              }
+            />
           </div>
         );
       },
     },
   ];
+
+  const handlePageChange = (newPage: number) => {
+    const newUrl = new URL(window.location.href);
+    newUrl.searchParams.set("page", String(newPage));
+    window.history.replaceState({}, "", newUrl.toString());
+
+    const formData = new FormData();
+    formData.set("page", String(newPage));
+    startTransition(() => {
+      formAction(formData);
+    });
+  };
+
+  const loadUsers = () => {
+    startTransition(() => {
+      const newPage = searchParams.get("page");
+      const formData = new FormData();
+      if (newPage) {
+        formData.set("page", newPage);
+      }
+      formAction(formData);
+    });
+  };
 
   // Render messages after creating users
   useEffect(() => {
@@ -126,11 +165,8 @@ export default function UsersPage() {
 
   // Auto fetch users when the page loads
   useEffect(() => {
-    const formData = new FormData();
-    startTransition(() => {
-      formAction(formData);
-    });
-  }, [formAction]);
+    loadUsers();
+  }, []);
 
   return (
     <div className="p-4 flex flex-col gap-4">
@@ -148,17 +184,7 @@ export default function UsersPage() {
         data={state.data ?? []}
         columns={columns}
         meta={state.meta ?? { page: 1, total: 0, lastPage: 1 }}
-        onPageChange={(newPage) => {
-          const newUrl = new URL(window.location.href);
-          newUrl.searchParams.set("page", String(newPage));
-          window.history.replaceState({}, "", newUrl.toString());
-
-          const formData = new FormData();
-          formData.set("page", String(newPage));
-          startTransition(() => {
-            formAction(formData);
-          });
-        }}
+        onPageChange={handlePageChange}
         loading={state.status === "in_progress" || state.status === "idle"}
         // filterColumn="email"
       />
