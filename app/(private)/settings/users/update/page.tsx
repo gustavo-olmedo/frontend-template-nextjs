@@ -8,7 +8,7 @@ import { SubmitButton } from "@/components/submit-button";
 import { UserForm } from "@/components/user-form";
 import Link from "next/link";
 import {
-  updateInfo,
+  updateUserInfo,
   UpdateUserActionState,
   getRoles,
   getUserByUUID,
@@ -24,7 +24,7 @@ export default function Page() {
   const [roles, setRoles] = useState<Role[]>();
   const [user, setUser] = useState<User>();
   const [state, formAction] = useActionState<UpdateUserActionState, FormData>(
-    updateInfo,
+    updateUserInfo,
     {
       status: "idle",
     }
