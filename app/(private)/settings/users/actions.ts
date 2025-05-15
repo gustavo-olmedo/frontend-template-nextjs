@@ -97,7 +97,7 @@ export interface CreateUserActionState {
   message?: string;
 }
 
-export const create = async (
+export const createUser = async (
   _: CreateUserActionState,
   formData: FormData
 ): Promise<CreateUserActionState> => {
@@ -164,7 +164,7 @@ export interface UpdateUserActionState {
   message?: string;
 }
 
-export const updateInfo = async (
+export const updateUserInfo = async (
   _: UpdateUserActionState,
   formData: FormData
 ): Promise<UpdateUserActionState> => {
@@ -292,5 +292,44 @@ export const getUserByUUID = async (
   } catch (error) {
     console.error("Error fetching roles:", error);
     return { status: "failed", message: "Unexpected error fetching user" };
+  }
+};
+
+export const deleteUser = async (
+  uuid: string
+): Promise<{
+  status: "idle" | "in_progress" | "success" | "failed" | "invalid_data";
+  message?: string;
+}> => {
+  try {
+    const cookieStore = await cookies();
+    const jwt = cookieStore.get("jwt")?.value;
+
+    if (!jwt) {
+      return { status: "failed", message: "Missing authentication token" };
+    }
+
+    if (!uuid) {
+      console.error("Error removing user missing uuid");
+    }
+
+    const res = await fetch(
+      `${process.env.NEXT_PUBLIC_APP_URL}/api/settings/users/${uuid}`,
+      {
+        method: "DELETE",
+        headers: {
+          Cookie: `jwt=${jwt}`,
+        },
+      }
+    );
+
+    if (!res.ok) return { status: "failed" };
+
+    return { status: "success" };
+  } catch (error) {
+    if (error instanceof z.ZodError) {
+      return { status: "invalid_data" };
+    }
+    return { status: "failed" };
   }
 };
