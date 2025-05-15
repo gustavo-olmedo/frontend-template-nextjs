@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { SubmitButton } from "@/components/submit-button";
 import { UserForm } from "@/components/user-form";
 import Link from "next/link";
-import { create, CreateUserActionState, getRoles } from "../actions";
+import { createUser, CreateUserActionState, getRoles } from "../actions";
 import { Role } from "@/types/role";
 
 export default function Page() {
@@ -15,7 +15,7 @@ export default function Page() {
   const [isSuccessful, setIsSuccessful] = useState(false);
   const [roles, setRoles] = useState<Role[]>();
   const [state, formAction] = useActionState<CreateUserActionState, FormData>(
-    create,
+    createUser,
     {
       status: "idle",
     }
