@@ -1,30 +1,16 @@
-import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { apiFetch } from "@/lib/api-fetch";
+import { ensureAuthOr401 } from "@/lib/ensure-auth";
 
 export async function GET() {
-  const cookieStore = cookies();
-  const jwt = (await cookieStore).get("jwt")?.value;
-
-  if (!jwt) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const unauthorized = await ensureAuthOr401();
+  if (unauthorized) return unauthorized;
 
   try {
-    const backendUrl = new URL(`${process.env.BACKEND_URL}/api/roles`);
-    const res = await fetch(backendUrl, {
-      headers: {
-        Cookie: `jwt=${jwt}`,
-      },
-    });
-
-    const result = await res.json();
-
-    if (!result.ok) {
-      return NextResponse.json(result, { status: res.status });
-    }
-
-    return NextResponse.json(result);
-  } catch (err) {
+    const res = await apiFetch(`/api/roles`);
+    const data = await res.json();
+    return NextResponse.json(data, { status: res.status });
+  } catch {
     return NextResponse.json(
       { error: "Failed to fetch roles" },
       { status: 500 }
@@ -33,53 +19,48 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  const cookieStore = cookies();
-  const jwt = (await cookieStore).get("jwt")?.value;
+  const unauthorized = await ensureAuthOr401();
+  if (unauthorized) return unauthorized;
 
-  if (!jwt) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  try {
+    const body = await req.json();
+    const res = await apiFetch(`/api/roles`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    const data = await res.json();
+    return NextResponse.json(data, { status: res.status });
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to create role" },
+      { status: 500 }
+    );
   }
-
-  const body = await req.json();
-
-  const res = await fetch(`${process.env.BACKEND_URL}/api/roles`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Cookie: `jwt=${jwt}` },
-    body: JSON.stringify(body),
-  });
-
-  const data = await res.json();
-
-  const response = NextResponse.json(data, { status: res.status });
-
-  return response;
 }
 
 export async function PUT(req: NextRequest) {
-  const cookieStore = cookies();
-  const jwt = (await cookieStore).get("jwt")?.value;
+  const unauthorized = await ensureAuthOr401();
+  if (unauthorized) return unauthorized;
 
-  if (!jwt) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  try {
+    const body = await req.json();
+    const { uuid, ...rest } = body ?? {};
+    if (!uuid) {
+      return NextResponse.json({ error: "UUID is required" }, { status: 400 });
+    }
+
+    const res = await apiFetch(`/api/roles/${uuid}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(rest),
+    });
+    const data = await res.json();
+    return NextResponse.json(data, { status: res.status });
+  } catch {
+    return NextResponse.json(
+      { error: "Failed to update role" },
+      { status: 500 }
+    );
   }
-
-  const body = await req.json();
-  const { uuid, ...rest } = body;
-
-  if (!uuid) {
-    return NextResponse.json({ error: "UUID is required" }, { status: 400 });
-  }
-
-  const res = await fetch(`${process.env.BACKEND_URL}/api/roles/${uuid}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Cookie: `jwt=${jwt}`,
-    },
-    body: JSON.stringify(rest),
-  });
-
-  const data = await res.json();
-
-  return NextResponse.json(data, { status: res.status });
 }

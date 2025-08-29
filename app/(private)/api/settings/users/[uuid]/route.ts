@@ -1,35 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { cookies } from "next/headers";
+import { apiFetch } from "@/lib/api-fetch";
+import { ensureAuthOr401 } from "@/lib/ensure-auth";
 
-export async function GET(
-  _: NextRequest,
-  context: { params: Promise<{ uuid: string }> }
-) {
-  const cookieStore = cookies();
-  const jwt = (await cookieStore).get("jwt")?.value;
+type Ctx = { params: { uuid: string } };
 
-  if (!jwt) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+export async function GET(_req: NextRequest, { params }: Ctx) {
+  const unauthorized = await ensureAuthOr401();
+  if (unauthorized) return unauthorized;
 
   try {
-    const { uuid } = await context.params;
-
-    const res = await fetch(`${process.env.BACKEND_URL}/api/users/${uuid}`, {
-      method: "GET",
-      headers: {
-        Cookie: `jwt=${jwt}`,
-      },
-    });
-
-    const result = await res.json();
-
-    if (!res.ok) {
-      return NextResponse.json(result, { status: res.status });
-    }
-
-    return NextResponse.json(result);
-  } catch (err) {
+    const res = await apiFetch(`/api/users/${params.uuid}`);
+    const data = await res.json();
+    return NextResponse.json(data, { status: res.status });
+  } catch {
     return NextResponse.json(
       { error: "Failed to fetch user" },
       { status: 500 }
@@ -37,35 +20,17 @@ export async function GET(
   }
 }
 
-export async function DELETE(
-  _: NextRequest,
-  context: { params: Promise<{ uuid: string }> }
-) {
-  const cookieStore = cookies();
-  const jwt = (await cookieStore).get("jwt")?.value;
-
-  if (!jwt) {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+export async function DELETE(_req: NextRequest, { params }: Ctx) {
+  const unauthorized = await ensureAuthOr401();
+  if (unauthorized) return unauthorized;
 
   try {
-    const { uuid } = await context.params;
-
-    const res = await fetch(`${process.env.BACKEND_URL}/api/users/${uuid}`, {
+    const res = await apiFetch(`/api/users/${params.uuid}`, {
       method: "DELETE",
-      headers: {
-        Cookie: `jwt=${jwt}`,
-      },
     });
-
-    const result = await res.json();
-
-    if (!res.ok) {
-      return NextResponse.json(result, { status: res.status });
-    }
-
-    return NextResponse.json(result);
-  } catch (err) {
+    const data = await res.json();
+    return NextResponse.json(data, { status: res.status });
+  } catch {
     return NextResponse.json(
       { message: "Failed to delete user" },
       { status: 500 }
