@@ -1,10 +1,11 @@
 import { cookies } from "next/headers";
 import NextAuth, { type Session } from "next-auth";
+import { apiFetch } from "@/lib/api-fetch";
 
 export const {
   handlers: { GET, POST },
   auth,
-  signIn, // still exported in case you want to use it later
+  signIn,
   signOut,
 } = NextAuth({
   providers: [],
@@ -19,11 +20,7 @@ export const {
       }
 
       try {
-        const res = await fetch(`${process.env.NEXT_PUBLIC_APP_URL}/api/user`, {
-          headers: {
-            Cookie: `jwt=${jwt}`,
-          },
-        });
+        const res = await apiFetch("/api/user");
 
         if (res.ok) {
           const user = await res.json();
@@ -39,7 +36,7 @@ export const {
         return session;
       } catch (err) {
         console.error("[auth] JWT verify failed:", err);
-        cookieStore.set("jwt", "");
+        cookieStore.set("jwt", "", { maxAge: 0, path: "/" });
         return session;
       }
     },
