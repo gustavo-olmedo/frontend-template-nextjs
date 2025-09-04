@@ -19,7 +19,10 @@ function isTokenExpired(jwt: string): boolean {
 
 function redirectToLogin(request: NextRequest) {
   const loginUrl = new URL("/login", request.url);
-  loginUrl.searchParams.set("redirect", request.nextUrl.pathname);
+  url.searchParams.set(
+    "redirect",
+    request.nextUrl.pathname + request.nextUrl.search
+  );
   return NextResponse.redirect(loginUrl);
 }
 
