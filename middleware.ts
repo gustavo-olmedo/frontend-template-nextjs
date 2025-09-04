@@ -18,12 +18,13 @@ function isTokenExpired(jwt: string): boolean {
 }
 
 function redirectToLogin(request: NextRequest) {
-  const loginUrl = new URL("/login", request.url);
+  const url = request.nextUrl.clone();
+  url.pathname = "/login";
   url.searchParams.set(
     "redirect",
     request.nextUrl.pathname + request.nextUrl.search
   );
-  return NextResponse.redirect(loginUrl);
+  return NextResponse.redirect(url);
 }
 
 // ✅ Run the middleware on all routes EXCEPT:
