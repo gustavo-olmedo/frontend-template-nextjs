@@ -1,21 +1,31 @@
 import { cookies } from "next/headers";
 
 const KEY = "flash";
-export type Flash = { type: "success" | "error" | "info"; message: string };
+export type Flash = {
+  id: string;
+  type: "success" | "error" | "info";
+  message: string;
+};
 
-export async function setFlash(flash: Flash) {
-  (await cookies()).set(KEY, encodeURIComponent(JSON.stringify(flash)), {
+export async function setFlash(input: Omit<Flash, "id"> | Flash) {
+  const withId: Flash =
+    "id" in input ? input : { id: crypto.randomUUID(), ...input };
+
+  (await cookies()).set(KEY, encodeURIComponent(JSON.stringify(withId)), {
     path: "/",
     httpOnly: true,
     sameSite: "lax",
-    maxAge: 10, // short-live
+    maxAge: 8, // short-live
+    secure: process.env.NODE_ENV === "production",
   });
 }
 
-export async function readFlash(): Promise<Flash | undefined> {
-  const _cookies = await cookies();
-  const value = _cookies.get(KEY)?.value;
-  if (!value) return;
-  _cookies.delete(KEY);
-  return JSON.parse(decodeURIComponent(value)) as Flash;
+export async function peekFlash(): Promise<Flash | undefined> {
+  const v = (await cookies()).get(KEY)?.value;
+  if (!v) return;
+  try {
+    return JSON.parse(decodeURIComponent(v)) as Flash;
+  } catch {
+    return;
+  }
 }
