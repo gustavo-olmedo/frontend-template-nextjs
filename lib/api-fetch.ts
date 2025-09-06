@@ -38,3 +38,9 @@ async function buildHeaders(init?: HeadersInit) {
 
   return h;
 }
+
+export async function apiFetch(path: string, init: RequestInit = {}) {
+  const url = new URL(path, BASE);
+  const headers = await buildHeaders(init.headers);
+  return fetch(url, { ...init, headers, cache: "no-store" });
+}
