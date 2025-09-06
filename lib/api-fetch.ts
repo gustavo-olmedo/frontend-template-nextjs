@@ -1,8 +1,8 @@
-import { headers } from "next/headers";
+import { cookies, headers } from "next/headers";
 
 const BASE = process.env.BACKEND_URL!;
 
-export async function apiFetch(path: string, init: RequestInit = {}) {
+export async function apiFetchOld(path: string, init: RequestInit = {}) {
   const incoming = await headers();
   const h = new Headers(init.headers);
 
@@ -17,4 +17,24 @@ export async function apiFetch(path: string, init: RequestInit = {}) {
     headers: h,
     cache: "no-store",
   });
+}
+
+async function buildHeaders(init?: HeadersInit) {
+  const h = new Headers(init);
+  const incommingHeaders = await headers();
+
+  // Read cookie and forward it to the backend
+  const jwt = (await cookies()).get("jwt")?.value;
+  if (jwt) {
+    if (!h.has("cookie")) h.set("cookie", `jwt=${jwt}`);
+    if (!h.has("authorization")) h.set("authorization", `Bearer ${jwt}`);
+  }
+
+  // Forward a few useful headers
+  for (const key of ["x-request-id", "accept-language", "user-agent"]) {
+    const value = incommingHeaders.get(key);
+    if (value && !h.has(key)) h.set(key, value);
+  }
+
+  return h;
 }
