@@ -59,3 +59,36 @@ export async function createUserAction(
   setFlash({ type: "success", message: "User created!" });
   redirect("/settings/users");
 }
+
+const updateSchema = z.object({
+  uuid: z.string().min(1),
+  firstName: z.string().min(1),
+  lastName: z.string().min(1),
+  email: z.string().email(),
+  roleUUID: z.string().min(1),
+});
+
+export async function updateUserAction(
+  _prev: UserFormState,
+  formData: FormData
+): Promise<UserFormState> {
+  const parsed = updateSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    const { fieldErrors, formErrors } = parsed.error.flatten();
+    return { ok: false, message: formErrors[0], fieldErrors };
+  }
+
+  const { uuid, ...rest } = parsed.data;
+  const res = await apiFetch(`/api/users/${uuid}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(rest),
+  });
+
+  if (!res.ok) {
+    return { ok: false, message: "Failed to update user." };
+  }
+
+  setFlash({ type: "success", message: "User updated!" });
+  redirect("/settings/users");
+}

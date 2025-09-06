@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 
 import { apiFetch } from "@/lib/api-fetch";
 import { Role } from "@/types/role";
+import { User } from "@/types/user";
 
 export async function listUsers(params: { search?: string; page?: number }) {
   const queryString = new URLSearchParams();
@@ -24,4 +25,14 @@ export async function getRoles() {
 
   const roles = (await res.json()) as Role[];
   return roles;
+}
+
+export async function getUserByUUID(uuid: string) {
+  const res = await apiFetch(`/api/users/${uuid}`);
+
+  if (res.status === 401) redirect("/login");
+  if (!res.ok) throw new Error("Failed to fetch user");
+
+  const user = (await res.json()) as User;
+  return user;
 }
