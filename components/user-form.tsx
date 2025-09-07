@@ -235,7 +235,7 @@ export function UserForm({
                 <SelectTrigger
                   id="roleUUID"
                   aria-label="Role"
-                  className="capitalize w-full cursor-pointer"
+                  className="capitalize w-full cursor-pointer bg-muted"
                 >
                   <SelectValue placeholder="Select a role" />
                 </SelectTrigger>
