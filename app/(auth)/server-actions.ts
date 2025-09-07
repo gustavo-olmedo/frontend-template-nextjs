@@ -1,0 +1,157 @@
+"use server";
+
+import { cookies, headers } from "next/headers";
+import { z } from "zod";
+import { decodeJwt } from "jose";
+import { redirect } from "next/navigation";
+import { setFlash } from "@/lib/flash";
+
+const loginSchema = z.object({
+  email: z.string().email(),
+  password: z.string().min(5),
+});
+
+export type AuthFormState =
+  | { ok: true }
+  | { ok: false; message?: string; fieldErrors?: Record<string, string[]> };
+
+const BACKEND = new URL(process.env.BACKEND_URL!);
+const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "jwt";
+
+function getCookieValueFromSetCookieHeader(
+  headerValue: string | null | undefined,
+  cookieName: string
+): string | undefined {
+  if (!headerValue) return;
+  // split multiple Set-Cookie entries if present
+  const parts = headerValue.split(/,(?=[^;=]+=[^;]+)/g);
+  const re = new RegExp(`(?:^|\\s)${cookieName}=([^;]+)`, "i");
+  for (const p of parts) {
+    const m = p.match(re);
+    if (m?.[1]) return m[1];
+  }
+}
+
+function getJwtMaxAgeSeconds(
+  token: string,
+  skewSeconds = 30
+): number | undefined {
+  try {
+    const { exp } = decodeJwt(token) as { exp?: number };
+    if (typeof exp !== "number") return;
+    const now = Math.floor(Date.now() / 1000);
+    return Math.max(0, exp - now - skewSeconds);
+  } catch {
+    return;
+  }
+}
+
+export async function loginAction(
+  _prev: AuthFormState,
+  formData: FormData,
+  redirectTo = "/home"
+): Promise<AuthFormState> {
+  const parsed = loginSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    const { fieldErrors, formErrors } = parsed.error.flatten();
+    return { ok: false, message: formErrors[0], fieldErrors };
+  }
+
+  const h = await headers();
+  const res = await fetch(new URL("/api/login", BACKEND), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "accept-language": h.get("accept-language") ?? "",
+      "user-agent": h.get("user-agent") ?? "",
+    },
+    body: JSON.stringify(parsed.data),
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    const msg =
+      res.status === 404
+        ? "User not found"
+        : res.status === 400
+        ? "Invalid credentials"
+        : "Login failed";
+    return { ok: false, message: msg };
+  }
+
+  const token = getCookieValueFromSetCookieHeader(
+    res.headers.get("set-cookie"),
+    AUTH_COOKIE_NAME
+  );
+  if (!token) {
+    return { ok: false, message: "Auth token missing in response." };
+  }
+
+  const maxAge = getJwtMaxAgeSeconds(token);
+  const c = await cookies();
+  c.set(AUTH_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    ...(typeof maxAge === "number" ? { maxAge } : {}),
+  });
+
+  const data = await res.json();
+  console.log("data", data);
+  const displayName = data?.user?.firstName ?? data?.user?.email;
+
+  setFlash({
+    type: "success",
+    message: displayName
+      ? `Welcome back, ${displayName}!`
+      : "Signed in successfully.",
+  });
+  redirect(redirectTo);
+}
+
+const registerSchema = z
+  .object({
+    firstName: z.string().min(1),
+    lastName: z.string().min(1),
+    email: z.string().email(),
+    password: z.string().min(5),
+    passwordConfirm: z.string().min(5),
+  })
+  .refine((d) => d.password === d.passwordConfirm, {
+    message: "Passwords do not match",
+    path: ["passwordConfirm"],
+  });
+
+export async function registerAction(
+  _prev: AuthFormState,
+  formData: FormData
+): Promise<AuthFormState> {
+  const parsed = registerSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    const { fieldErrors, formErrors } = parsed.error.flatten();
+    return { ok: false, message: formErrors[0], fieldErrors };
+  }
+
+  const h = await headers();
+  const res = await fetch(new URL("/api/register", BACKEND), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "accept-language": h.get("accept-language") ?? "",
+      "user-agent": h.get("user-agent") ?? "",
+    },
+    body: JSON.stringify(parsed.data),
+    cache: "no-store",
+  });
+
+  if (res.status === 409) {
+    return { ok: false, message: "Account already exists" };
+  }
+  if (!res.ok) {
+    return { ok: false, message: "Failed to create account" };
+  }
+
+  setFlash({ type: "success", message: "Account created! Please sign in." });
+  redirect("/login");
+}
