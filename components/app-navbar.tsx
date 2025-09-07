@@ -1,4 +1,4 @@
-import { Book, LogOut, Menu, Sunset, Trees, Zap } from "lucide-react";
+import { Book, Code2, LogOut, Menu, Sunset, Trees, Zap } from "lucide-react";
 
 import {
   Accordion,
@@ -34,12 +34,6 @@ interface MenuItem {
 }
 
 interface AppNavbarProps {
-  logo?: {
-    url: string;
-    src: string;
-    alt: string;
-    title: string;
-  };
   menu?: MenuItem[];
   auth?: {
     login: {
@@ -54,12 +48,6 @@ interface AppNavbarProps {
 }
 
 const AppNavbar = ({
-  logo = {
-    url: "/",
-    src: "https://shadcnblocks.com/images/block/logos/shadcnblockscom-icon.svg",
-    alt: "logo",
-    title: "Shadcnblocks.com",
-  },
   menu = [
     { title: "Home", url: "#" },
     {
@@ -151,18 +139,10 @@ const AppNavbar = ({
         <nav className="hidden justify-between lg:flex w-full">
           <div className="flex items-center gap-6">
             {/* Logo */}
-            <a href={logo.url} className="flex items-center gap-2">
-              <img
-                src={logo.src}
-                className="max-h-8 min-h-8"
-                alt={logo.alt}
-                width={32} // Tailwind's `h-8` = 2rem = 32px
-                height={32}
-              />
-              <span className="text-lg font-semibold tracking-tighter">
-                {logo.title}
-              </span>
-            </a>
+            <Link href="/" className="flex items-center gap-2">
+              <Code2 className="h-5 w-5" />
+              <span className="font-medium">Frontend Template</span>
+            </Link>
             <div className="flex items-center">
               <NavigationMenu>
                 <NavigationMenuList>
@@ -180,9 +160,10 @@ const AppNavbar = ({
         <div className="block lg:hidden">
           <div className="flex items-center justify-between">
             {/* Logo */}
-            <a href={logo.url} className="flex items-center gap-2">
-              <img src={logo.src} className="max-h-8" alt={logo.alt} />
-            </a>
+            <Link href="/" className="flex items-center gap-2">
+              <Code2 className="h-5 w-5" />
+              <span className="font-medium">Frontend Template</span>
+            </Link>
             <Sheet>
               <SheetTrigger asChild>
                 <Button variant="outline" size="icon">
@@ -192,9 +173,10 @@ const AppNavbar = ({
               <SheetContent className="overflow-y-auto">
                 <SheetHeader>
                   <SheetTitle>
-                    <a href={logo.url} className="flex items-center gap-2">
-                      <img src={logo.src} className="max-h-8" alt={logo.alt} />
-                    </a>
+                    <Link href="/" className="flex items-center gap-2">
+                      <Code2 className="h-5 w-5" />
+                      <span className="font-medium">Frontend Template</span>
+                    </Link>
                   </SheetTitle>
                 </SheetHeader>
                 <div className="flex flex-col gap-6 p-4">
