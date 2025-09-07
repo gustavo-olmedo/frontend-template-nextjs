@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {
   Card,
   CardHeader,
@@ -8,10 +7,8 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
-  Code2,
   LogIn,
   Users,
   ShieldCheck,
@@ -19,6 +16,7 @@ import {
   Settings2,
   Check,
 } from "lucide-react";
+import { PublicNavbar } from "@/components/public-navbar";
 
 type Feature = {
   icon: React.ElementType;
@@ -65,23 +63,8 @@ const FEATURES: Feature[] = [
 export default function Landing() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-background to-muted/30">
-      {/* Header */}
-      <div className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur">
-        <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-6">
-          <Link href="/" className="flex items-center gap-2">
-            <Code2 className="h-5 w-5" />
-            <span className="font-medium">Frontend Template</span>
-          </Link>
-          <div className="flex items-center gap-2">
-            <Button asChild variant="ghost">
-              <Link href="/login">Login</Link>
-            </Button>
-            <Button asChild>
-              <Link href="/register">Register</Link>
-            </Button>
-          </div>
-        </nav>
-      </div>
+      {/* Public Navbar */}
+      <PublicNavbar />
 
       {/* Hero */}
       <header className="mx-auto max-w-6xl px-6 py-16 text-center">
