@@ -1,12 +1,7 @@
-"use client";
-
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
-import { useActionState, useEffect, useState } from "react";
-import { toast } from "sonner";
-
 import { AuthForm } from "@/components/auth-form";
-import { SubmitButton } from "@/components/submit-button";
+import { loginAction } from "../server-actions";
+import { Button } from "@/components/ui/button";
 import {
   Card,
   CardHeader,
@@ -15,61 +10,52 @@ import {
   CardContent,
   CardFooter,
 } from "@/components/ui/card";
-import { login, LoginActionState } from "../actions";
+import { peekFlash } from "@/lib/flash";
+import { FlashToaster } from "@/components/ui/flash-taster";
 
-export default function Page() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [email, setEmail] = useState("");
-  const [isSuccessful, setIsSuccessful] = useState(false);
-  const [state, formAction] = useActionState<LoginActionState, FormData>(
-    login,
-    {
-      status: "idle",
-    }
-  );
+type AuthFormState =
+  | { ok: true }
+  | { ok: false; message?: string; fieldErrors?: Record<string, string[]> };
 
-  useEffect(() => {
-    if (state.status === "failed") {
-      toast.error("Invalid credentials!");
-    } else if (state.status === "invalid_data") {
-      toast.error("Failed validating your submission!");
-    } else if (state.status === "success") {
-      setIsSuccessful(true);
-      const redirectPath = searchParams.get("redirect") ?? "/home";
-      router.push(redirectPath);
-    }
-  }, [state.status, router, searchParams]);
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ redirect?: string }>;
+}) {
+  const sp = await searchParams;
+  const redirectTo = sp.redirect ?? "/home";
+  const flash = await peekFlash();
 
-  const handleSubmit = (formData: FormData) => {
-    setEmail(formData.get("email") as string);
-    formAction(formData);
+  const action = async (prev: AuthFormState, fd: FormData) => {
+    "use server";
+    return loginAction(prev, fd, redirectTo);
   };
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="text-center">
-        <CardTitle className="text-xl">Sign In</CardTitle>
-        <CardDescription>
-          Use your email and password to sign in.
-        </CardDescription>
-      </CardHeader>
+    <>
+      <FlashToaster flash={flash} />
 
-      <CardContent>
-        <AuthForm action={handleSubmit} defaultEmail={email}>
-          <SubmitButton isSuccessful={isSuccessful}>Sign in</SubmitButton>
-        </AuthForm>
-      </CardContent>
+      <div className="container mx-auto w-full max-w-md p-4 md:p-8">
+        <Card className="rounded-2xl shadow-sm">
+          <CardHeader className="text-center space-y-1">
+            <CardTitle className="text-xl">Sign in</CardTitle>
+            <CardDescription>Use your email and password.</CardDescription>
+          </CardHeader>
 
-      <CardFooter className="justify-center">
-        <p className="text-sm text-muted-foreground">
-          {"Don't have an account? "}
-          <Link href="/register" className="font-medium hover:underline">
-            Sign up
-          </Link>
-          {" for free."}
-        </p>
-      </CardFooter>
-    </Card>
+          <CardContent>
+            <AuthForm mode="login" action={action} submitLabel="Sign in" />
+          </CardContent>
+
+          <CardFooter className="justify-center">
+            <p className="text-sm text-muted-foreground">
+              Don&apos;t have an account?{" "}
+              <Button asChild variant="link" className="px-0">
+                <Link href="/register">Sign up</Link>
+              </Button>
+            </p>
+          </CardFooter>
+        </Card>
+      </div>
+    </>
   );
 }
