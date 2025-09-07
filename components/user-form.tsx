@@ -2,11 +2,9 @@
 
 import Form from "next/form";
 import { useActionState } from "react";
-import { useFormStatus } from "react-dom";
 
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
-import { Button } from "./ui/button";
 import {
   Select,
   SelectContent,
@@ -17,6 +15,10 @@ import {
 
 import type { Role } from "@/types/role";
 import type { User } from "@/types/user";
+import { ErrorBanner } from "./ui/form/error-banner";
+import { PendingFieldset } from "./ui/form/pending-fieldset";
+import { FirstError } from "./ui/form/first-error";
+import { SubmitButton } from "./ui/form/submit-button";
 
 export type FieldErrors = Partial<{
   firstName: string[];
@@ -36,33 +38,6 @@ export type UserFormAction = (
   prev: UserFormState,
   formData: FormData
 ) => Promise<UserFormState>;
-
-function FirstError({ id, errors }: { id: string; errors?: string[] }) {
-  if (!errors?.length) return null;
-  return (
-    <p id={id} className="mt-1 text-xs text-red-600">
-      {errors[0]}
-    </p>
-  );
-}
-
-function PendingFieldset({ children }: { children: React.ReactNode }) {
-  const { pending } = useFormStatus();
-  return <fieldset disabled={pending}>{children}</fieldset>;
-}
-
-function SubmitButton({ label }: { label: string }) {
-  const { pending } = useFormStatus();
-  return (
-    <Button
-      type="submit"
-      disabled={pending}
-      className="w-full md:w-auto cursor-pointer"
-    >
-      {pending ? "Saving..." : label}
-    </Button>
-  );
-}
 
 export function UserForm({
   action,
@@ -95,14 +70,7 @@ export function UserForm({
         px-4 md:px-6
       "
     >
-      {/* Optional heading slot could sit above this Form in the page */}
-
-      {/* Error banner */}
-      {formError && (
-        <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-          {formError}
-        </div>
-      )}
+      <ErrorBanner formError={formError} />
 
       <PendingFieldset>
         {user?.uuid && <input type="hidden" name="uuid" value={user.uuid} />}
