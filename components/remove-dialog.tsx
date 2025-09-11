@@ -11,12 +11,14 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useState, ReactNode } from "react";
+import { AlertTriangle } from "lucide-react";
 
 type RemoveDialogProps = {
   title?: string;
   description?: string;
   onConfirm: () => void;
   trigger?: ReactNode;
+  extraInfo?: ReactNode;
 };
 
 export function RemoveDialog({
@@ -24,6 +26,7 @@ export function RemoveDialog({
   description = "This action cannot be undone.",
   onConfirm,
   trigger,
+  extraInfo,
 }: RemoveDialogProps) {
   const [open, setOpen] = useState(false);
 
@@ -34,20 +37,30 @@ export function RemoveDialog({
       </DialogTrigger>
       <DialogContent>
         <DialogHeader>
-          <DialogTitle>{title}</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <AlertTriangle className="w-5 h-5 text-destructive" />
+            {title}
+          </DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
+        {extraInfo}
         <DialogFooter>
-          <Button variant="ghost" onClick={() => setOpen(false)}>
+          <Button
+            className="cursor-pointer"
+            variant="outline"
+            onClick={() => setOpen(false)}
+          >
             Cancel
           </Button>
           <Button
+            className="cursor-pointer"
+            variant="destructive"
             onClick={() => {
               onConfirm();
               setOpen(false);
             }}
           >
-            Confirm
+            Delete
           </Button>
         </DialogFooter>
       </DialogContent>
