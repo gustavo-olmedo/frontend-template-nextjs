@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useOptimistic, useTransition } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -13,44 +13,21 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { Edit, Trash2, Users } from "lucide-react";
-import { type Role, roleApi } from "@/lib/api";
-import { DeleteRoleDialog } from "@/components/delete-role-dialog";
+import { AlertTriangle, Edit, Trash2, Users } from "lucide-react";
+import { type Role } from "@/lib/api";
+import { usePathname } from "next/navigation";
+import { RemoveDialog } from "@/components/remove-dialog";
+import { deleteRoleAction } from "./server-actions";
 
-export function RolesList() {
-  const [roles, setRoles] = useState<Role[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
-  const [roleToDelete, setRoleToDelete] = useState<Role | null>(null);
+export function RolesList({ roles }: { roles: Role[] }) {
+  const pathname = usePathname();
+  const [optimistic, setOptimistic] = useOptimistic(
+    roles,
+    (state, uuid: string) => state.filter((r) => r.uuid !== uuid)
+  );
+  const [pending, start] = useTransition();
 
-  useEffect(() => {
-    fetchRoles();
-  }, []);
-
-  const fetchRoles = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const data = await roleApi.getRoles();
-      setRoles(data);
-    } catch (err) {
-      setError("Failed to fetch roles");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDeleteClick = (role: Role) => {
-    setRoleToDelete(role);
-    setDeleteDialogOpen(true);
-  };
-
-  const handleRoleDeleted = (roleUuid: string) => {
-    setRoles(roles.filter((role) => role.uuid !== roleUuid));
-  };
-
-  if (loading) {
+  if (pending) {
     return (
       <Card>
         <CardHeader>
@@ -65,25 +42,7 @@ export function RolesList() {
     );
   }
 
-  if (error) {
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>Roles</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="flex flex-col items-center justify-center py-8 gap-4">
-            <div className="text-destructive">{error}</div>
-            <Button onClick={fetchRoles} variant="outline">
-              Try Again
-            </Button>
-          </div>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (roles.length === 0) {
+  if (optimistic.length === 0) {
     return (
       <Card>
         <CardHeader>
@@ -113,7 +72,7 @@ export function RolesList() {
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <Users className="w-5 h-5" />
-            Roles ({roles.length})
+            Roles ({optimistic.length})
           </CardTitle>
         </CardHeader>
         <CardContent>
@@ -128,9 +87,11 @@ export function RolesList() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {roles.map((role) => (
+                {optimistic.map((role) => (
                   <TableRow key={role.uuid}>
-                    <TableCell className="font-medium">{role.name}</TableCell>
+                    <TableCell className="font-medium capitalize">
+                      {role.name}
+                    </TableCell>
                     <TableCell>
                       {role.permissions && role.permissions.length > 0 ? (
                         <div className="flex flex-wrap gap-1">
@@ -161,20 +122,66 @@ export function RolesList() {
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
                         <Link href={`/settings/roles/${role.uuid}`}>
-                          <Button variant="outline" size="sm">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="cursor-pointer"
+                          >
                             <Edit className="w-4 h-4 mr-1" />
                             Edit
                           </Button>
                         </Link>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleDeleteClick(role)}
-                          className="text-destructive hover:text-destructive"
-                        >
-                          <Trash2 className="w-4 h-4 mr-1" />
-                          Delete
-                        </Button>
+                        <RemoveDialog
+                          title="Delete Role"
+                          description={`Are you sure you want to delete the role "${role.name}"?`}
+                          onConfirm={() =>
+                            start(async () => {
+                              setOptimistic(role.uuid);
+                              await deleteRoleAction(role.uuid, pathname);
+                            })
+                          }
+                          trigger={
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="text-destructive hover:text-destructive cursor-pointer"
+                            >
+                              <Trash2 className="w-4 h-4 mr-1" />
+                              Delete
+                            </Button>
+                          }
+                          extraInfo={
+                            <div className="py-4">
+                              <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-4">
+                                <div className="flex items-start gap-3">
+                                  <AlertTriangle className="w-5 h-5 text-destructive mt-0.5 flex-shrink-0" />
+                                  <div className="space-y-2">
+                                    <p className="text-sm font-medium text-destructive">
+                                      This action cannot be undone
+                                    </p>
+                                    <div className="text-sm text-muted-foreground space-y-1">
+                                      <p>
+                                        • The role will be permanently removed
+                                        from the system
+                                      </p>
+                                      <p>
+                                        • Users with this role may lose access
+                                        to certain features
+                                      </p>
+                                      {role.permissions &&
+                                        role.permissions.length > 0 && (
+                                          <p>
+                                            • All {role.permissions.length}{" "}
+                                            permission(s) will be unassigned
+                                          </p>
+                                        )}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          }
+                        />
                       </div>
                     </TableCell>
                   </TableRow>
@@ -184,13 +191,6 @@ export function RolesList() {
           </div>
         </CardContent>
       </Card>
-
-      <DeleteRoleDialog
-        role={roleToDelete}
-        open={deleteDialogOpen}
-        onOpenChange={setDeleteDialogOpen}
-        onDeleted={handleRoleDeleted}
-      />
     </>
   );
 }
