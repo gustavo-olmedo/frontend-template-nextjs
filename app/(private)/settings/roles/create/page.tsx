@@ -2,8 +2,10 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
 import { CreateRoleForm } from "@/components/create-role-form";
+import { getPermissions } from "../server-queries";
 
-export default function CreateRolePage() {
+export default async function CreateRolePage() {
+  const permissions = await getPermissions();
   return (
     <div className="min-h-screen bg-background">
       <div className="container mx-auto py-8 p-4 flex flex-col gap-4">
@@ -26,7 +28,7 @@ export default function CreateRolePage() {
           </div>
         </div>
 
-        <CreateRoleForm />
+        <CreateRoleForm permissions={permissions} />
       </div>
     </div>
   );

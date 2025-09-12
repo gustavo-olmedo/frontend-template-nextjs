@@ -2,7 +2,7 @@
 
 import type React from "react";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,39 +11,17 @@ import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
 import { Save, Loader2 } from "lucide-react";
-import { type Permission, roleApi, permissionApi } from "@/lib/api";
-// import { useToast } from "@/hooks/use-toast"
+import { roleApi } from "@/lib/api";
+import { Permission } from "@/types/permission";
 
-export function CreateRoleForm() {
+export function CreateRoleForm({ permissions }: { permissions: Permission[] }) {
   const [roleName, setRoleName] = useState("");
-  const [permissions, setPermissions] = useState<Permission[]>([]);
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [permissionsLoading, setPermissionsLoading] = useState(true);
   const [errors, setErrors] = useState<{ name?: string }>({});
 
   const router = useRouter();
-  // const { toast } = useToast()
-
-  useEffect(() => {
-    fetchPermissions();
-  }, []);
-
-  const fetchPermissions = async () => {
-    try {
-      setPermissionsLoading(true);
-      const data = await permissionApi.getPermissions();
-      setPermissions(data);
-    } catch (err) {
-      // toast({
-      //   title: "Error",
-      //   description: "Failed to fetch permissions. Please try again.",
-      //   variant: "destructive",
-      // })
-    } finally {
-      setPermissionsLoading(false);
-    }
-  };
 
   const validateForm = () => {
     const newErrors: { name?: string } = {};
