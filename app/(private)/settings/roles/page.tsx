@@ -22,7 +22,7 @@ export default async function RolesPage() {
               </p>
             </div>
             <Link href="/settings/roles/create">
-              <Button>
+              <Button className="cursor-pointer">
                 <Plus className="w-4 h-4 mr-2" />
                 Create Role
               </Button>

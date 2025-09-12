@@ -58,7 +58,7 @@ export function RolesList({ roles }: { roles: Role[] }) {
               </p>
             </div>
             <Link href="/roles/create">
-              <Button>Create Role</Button>
+              <Button className="cursor-pointer">Create Role</Button>
             </Link>
           </div>
         </CardContent>
