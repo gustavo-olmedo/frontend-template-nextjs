@@ -14,10 +14,10 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { AlertTriangle, Edit, Trash2, Users } from "lucide-react";
-import { type Role } from "@/lib/api";
 import { usePathname } from "next/navigation";
 import { RemoveDialog } from "@/components/remove-dialog";
 import { deleteRoleAction } from "./server-actions";
+import { Role } from "@/types/role";
 
 export function RolesList({ roles }: { roles: Role[] }) {
   const pathname = usePathname();
