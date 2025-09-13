@@ -19,7 +19,7 @@ import { RemoveDialog } from "@/components/remove-dialog";
 import { deleteRoleAction } from "./server-actions";
 import { Role } from "@/types/role";
 
-export function RolesList({ roles }: { roles: Role[] }) {
+export function RolesList({ roles = [] }: { roles?: Role[] }) {
   const pathname = usePathname();
   const [optimistic, setOptimistic] = useOptimistic(
     roles,
