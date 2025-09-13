@@ -12,8 +12,8 @@ export default async function RolesPage() {
   return (
     <>
       <FlashToaster flash={flash} />
-      <div className="min-h-screen bg-background">
-        <div className="container mx-auto py-8 p-4 flex flex-col gap-4">
+      <div className="bg-background">
+        <div className="container mx-auto px-4 flex flex-col gap-4">
           <div className="flex items-center justify-between mb-8">
             <div>
               <h1 className="text-3xl font-bold">Role Management</h1>
