@@ -95,6 +95,7 @@ export async function updateRoleAction(
   });
 
   if (!res.ok) {
+    setFlash({ type: "error", message: "Failed to fetch role." });
     return { ok: false, message: "Failed to update role." };
   }
 

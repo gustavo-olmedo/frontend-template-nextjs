@@ -121,7 +121,7 @@ export function RolesList({ roles }: { roles: Role[] }) {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <Link href={`/settings/roles/${role.uuid}`}>
+                        <Link href={`/settings/roles/update?uuid=${role.uuid}`}>
                           <Button
                             variant="outline"
                             size="sm"

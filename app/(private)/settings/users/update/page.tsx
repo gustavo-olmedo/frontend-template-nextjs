@@ -44,7 +44,7 @@ export default async function UpdateUserPage({
               isCreate={false}
               submitLabel="Update"
             >
-              <input type="hidden" name="uuid" value={user.uuid} />
+              <input type="hidden" name="uuid" value={user?.uuid} />
               <Button asChild variant="ghost" className="w-full md:w-auto">
                 <Link href="/settings/users">Cancel</Link>
               </Button>

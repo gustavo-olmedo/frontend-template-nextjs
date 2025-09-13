@@ -17,6 +17,7 @@ import type { Permission } from "@/types/permission";
 import type { Role } from "@/types/role";
 import { RoleFormState } from "@/app/(private)/settings/roles/server-actions";
 import { FirstError } from "./ui/form/first-error";
+import { ErrorBanner } from "./ui/form/error-banner";
 
 export type RoleFormAction = (
   prev: RoleFormState,
@@ -44,11 +45,11 @@ function SubmitButton({ isCreate }: { isCreate: boolean }) {
 
 export function RoleForm({
   action,
-  permissions,
+  permissions = [],
   role,
 }: {
   action: RoleFormAction;
-  permissions: Permission[];
+  permissions?: Permission[];
   role?: Role;
 }) {
   const router = useRouter();
@@ -57,11 +58,11 @@ export function RoleForm({
     ok: true,
   });
   const fe = state.ok ? {} : state.fieldErrors ?? {};
+  const formError = state.ok ? "" : state.message;
 
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>(
     role?.permissions?.map((p) => p.uuid) ?? []
   );
-  console.log("selectedPermissions", selectedPermissions);
 
   const handlePermissionChange = (permissionUuid: string, checked: boolean) => {
     setSelectedPermissions((prev) =>
@@ -79,7 +80,7 @@ export function RoleForm({
       {role?.uuid ? (
         <input type="hidden" name="uuid" value={role.uuid} />
       ) : null}
-
+      <ErrorBanner formError={formError} />
       <Card>
         <CardHeader>
           <CardTitle>Role Information</CardTitle>
@@ -92,10 +93,12 @@ export function RoleForm({
               name="name"
               type="text"
               placeholder="Enter role name (e.g., Admin, Editor, Viewer)"
-              value={role?.name}
+              defaultValue={role?.name}
               className={fe.name ? "border-destructive" : ""}
               required
               autoFocus
+              aria-invalid={!!fe.name?.length}
+              aria-describedby={fe.name?.length ? "name-error" : undefined}
             />
             <FirstError id="name-error" errors={fe.name} />
           </div>
@@ -122,7 +125,7 @@ export function RoleForm({
               <div className="space-y-4 mb-3">
                 <div className="flex items-center justify-between">
                   <span className="text-sm font-medium">
-                    {selectedPermissions.length} of {permissions.length}{" "}
+                    {selectedPermissions.length} of {permissions?.length}{" "}
                     permissions selected
                   </span>
                   <div className="flex gap-2">
