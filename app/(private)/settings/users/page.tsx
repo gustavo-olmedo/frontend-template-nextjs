@@ -23,7 +23,7 @@ export default async function UsersPage({
     <>
       <FlashToaster flash={flash} />
       <div className="bg-background">
-        <div className="container mx-auto px-4 flex flex-col">
+        <div className="container mx-auto px-4 pb-4 flex flex-col">
           <div className="flex items-center justify-between pb-8">
             <div>
               <h1 className="text-3xl font-bold">User Management</h1>

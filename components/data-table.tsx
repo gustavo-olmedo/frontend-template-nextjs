@@ -198,7 +198,7 @@ export function DataTable<TData, TValue>({
               </Table>
             </div>
 
-            <div className="flex items-center justify-end space-x-2 py-4">
+            <div className="flex items-center justify-end space-x-2 pt-4">
               <div className="flex-1 text-sm text-muted-foreground">
                 Showing page {meta.page} of {meta.lastPage}
               </div>
