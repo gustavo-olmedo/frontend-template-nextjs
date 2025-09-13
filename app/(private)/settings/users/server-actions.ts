@@ -53,6 +53,7 @@ export async function createUserAction(
   });
 
   if (!res.ok) {
+    setFlash({ type: "error", message: "Failed to create user." });
     return { ok: false, message: "Failed to create user." };
   }
 
@@ -86,6 +87,7 @@ export async function updateUserAction(
   });
 
   if (!res.ok) {
+    setFlash({ type: "error", message: "Failed to update user." });
     return { ok: false, message: "Failed to update user." };
   }
 
