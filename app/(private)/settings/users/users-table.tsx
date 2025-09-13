@@ -2,7 +2,7 @@
 
 import { useOptimistic, useTransition } from "react";
 import { ColumnDef } from "@tanstack/react-table";
-import { Pencil, Trash } from "lucide-react";
+import { Edit, Pencil, Trash, Trash2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 import { DataTable } from "@/components/data-table";
@@ -49,22 +49,23 @@ export function UsersTable({ data, meta }: { data: User[]; meta: Meta }) {
     },
     {
       id: "actions",
-      header: () => <div className="text-left max-w-10" />,
+      header: () => <div className="ml-auto w-28 sm:w-36 md:w-44 lg:w-52" />,
       cell: ({ row }) => {
         const user = row.original as User;
         return (
-          <div className="flex justify-between items-center gap-2 max-w-10 md:max-w-4 lg:max-w-3 xl:max-w-1">
+          <div className="flex items-center justify-end gap-2 ml-auto  w-28 sm:w-36 md:w-44 lg:w-52 shrink-0 whitespace-nowrap">
             <Button
-              className="flex gap-1 cursor-pointer"
-              variant="ghost"
-              size="icon"
+              className="flex items-center gap-1 cursor-pointer"
+              variant="outline"
+              size="sm"
               onClick={() =>
                 router.push(`/settings/users/update?uuid=${user.uuid}`)
               }
             >
-              <Pencil className="h-4 w-4" />
-              <span className="sr-only">Edit</span>
+              <Edit className="w-4 h-4" />
+              <span className="hidden sm:inline">Edit</span>
             </Button>
+
             <RemoveDialog
               title="Remove this user?"
               description={`This will permanently delete ${user.email}.`}
@@ -79,12 +80,12 @@ export function UsersTable({ data, meta }: { data: User[]; meta: Meta }) {
               }
               trigger={
                 <Button
-                  variant="ghost"
-                  size="icon"
-                  className="text-red-600 hover:text-red-800 cursor-pointer"
+                  variant="outline"
+                  size="sm"
+                  className="text-destructive hover:text-destructive cursor-pointer flex items-center gap-1"
                 >
-                  <Trash className="h-4 w-4" />
-                  <span className="sr-only">Delete</span>
+                  <Trash2 className="w-4 h-4" />
+                  <span className="hidden sm:inline">Delete</span>
                 </Button>
               }
             />
