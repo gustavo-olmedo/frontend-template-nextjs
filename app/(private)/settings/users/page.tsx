@@ -22,19 +22,25 @@ export default async function UsersPage({
   return (
     <>
       <FlashToaster flash={flash} />
-      <div className="p-4 flex flex-col gap-4">
-        <div className="flex items-center justify-between">
-          <h2 className="text-xl font-semibold">Users</h2>
+      <div className="bg-background">
+        <div className="container mx-auto py-8 p-4 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h1 className="text-3xl font-bold">User Management</h1>
+              <p className="text-muted-foreground mt-2">
+                List, create and update users
+              </p>
+            </div>
+            <Button asChild>
+              <Link className="btn" href="/settings/users/create">
+                <Plus className="h-4 w-4" />
+                Create User
+              </Link>
+            </Button>
+          </div>
 
-          <Button asChild>
-            <Link className="btn" href="/settings/users/create">
-              <Plus className="h-4 w-4" />
-              Create User
-            </Link>
-          </Button>
+          <UsersTable data={result?.data} meta={result?.meta} />
         </div>
-
-        <UsersTable data={result?.data} meta={result?.meta} />
       </div>
     </>
   );
