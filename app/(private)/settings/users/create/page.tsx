@@ -1,5 +1,3 @@
-import Link from "next/link";
-
 import { FlashToaster } from "@/components/ui/flash-taster";
 import { UserForm } from "@/components/user-form";
 import { peekFlash } from "@/lib/flash";
@@ -13,7 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 
 export default async function CreateUserPage() {
   const roles = await getRoles();
@@ -31,16 +28,7 @@ export default async function CreateUserPage() {
           </CardHeader>
 
           <CardContent>
-            <UserForm
-              action={createUserAction}
-              roles={roles}
-              isCreate
-              submitLabel="Create"
-            >
-              <Button asChild variant="ghost" className="w-full md:w-auto">
-                <Link href="/settings/users">Cancel</Link>
-              </Button>
-            </UserForm>
+            <UserForm action={createUserAction} roles={roles} isCreate />
           </CardContent>
         </Card>
       </div>

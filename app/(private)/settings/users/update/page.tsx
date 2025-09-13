@@ -1,6 +1,5 @@
 import { UserForm } from "@/components/user-form";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { peekFlash } from "@/lib/flash";
 import { FlashToaster } from "@/components/ui/flash-taster";
 import { getRoles, getUserByUUID } from "../server-queries";
@@ -12,7 +11,6 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 
 export default async function UpdateUserPage({
   searchParams,
@@ -42,13 +40,7 @@ export default async function UpdateUserPage({
               roles={roles}
               user={user}
               isCreate={false}
-              submitLabel="Update"
-            >
-              <input type="hidden" name="uuid" value={user?.uuid} />
-              <Button asChild variant="ghost" className="w-full md:w-auto">
-                <Link href="/settings/users">Cancel</Link>
-              </Button>
-            </UserForm>
+            />
           </CardContent>
         </Card>
       </div>
