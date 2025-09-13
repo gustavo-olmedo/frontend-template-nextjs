@@ -1,13 +1,24 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { ArrowLeft } from "lucide-react";
-import { CreateRoleForm } from "@/components/create-role-form";
+
+import { Button } from "@/components/ui/button";
+import { FlashToaster } from "@/components/ui/flash-taster";
+import { peekFlash } from "@/lib/flash";
+
 import { getPermissions } from "../server-queries";
+import { createRoleAction } from "../server-actions";
+import { RoleForm } from "@/components/role-form";
 
 export default async function CreateRolePage() {
-  const permissions = await getPermissions();
+  const [permissions, flash] = await Promise.all([
+    getPermissions(),
+    peekFlash(),
+  ]);
+
   return (
     <div className="min-h-screen bg-background">
+      <FlashToaster flash={flash} />
+
       <div className="container mx-auto py-8 p-4 flex flex-col gap-4">
         <div className="flex items-center gap-4 mb-8">
           <Button
@@ -28,7 +39,11 @@ export default async function CreateRolePage() {
           </div>
         </div>
 
-        <CreateRoleForm permissions={permissions} />
+        <RoleForm
+          action={createRoleAction}
+          permissions={permissions}
+          // submitLabel="Create"
+        />
       </div>
     </div>
   );
