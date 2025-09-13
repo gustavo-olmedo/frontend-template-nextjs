@@ -16,7 +16,7 @@ export default async function UsersPage({
   const sp = await searchParams;
   const page = Number(sp.page ?? "1");
   const search = sp.search ?? "";
-  const { data, meta } = await listUsers({ search, page });
+  const result = await listUsers({ search, page });
   const flash = await peekFlash();
 
   return (
@@ -34,7 +34,7 @@ export default async function UsersPage({
           </Button>
         </div>
 
-        <UsersTable data={data} meta={meta} />
+        <UsersTable data={result?.data} meta={result?.meta} />
       </div>
     </>
   );
