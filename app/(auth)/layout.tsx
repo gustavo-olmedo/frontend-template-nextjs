@@ -1,4 +1,4 @@
-import { PublicNavbar } from "@/components/public-navbar";
+import { PublicNavbar } from "@/components/app/public-navbar";
 
 export default function PublicLayout({
   children,

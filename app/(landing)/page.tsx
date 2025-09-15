@@ -1,14 +1,6 @@
 "use client";
 
 import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardContent,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
-import {
   LogIn,
   Users,
   ShieldCheck,
@@ -16,7 +8,16 @@ import {
   Settings2,
   Check,
 } from "lucide-react";
-import { PublicNavbar } from "@/components/public-navbar";
+
+import {
+  Card,
+  CardHeader,
+  CardTitle,
+  CardDescription,
+  CardContent,
+} from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { PublicNavbar } from "@/components/app/public-navbar";
 
 type Feature = {
   icon: React.ElementType;
