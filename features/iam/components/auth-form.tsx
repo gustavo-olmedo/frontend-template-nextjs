@@ -2,12 +2,13 @@
 
 import Form from "next/form";
 import { useActionState } from "react";
-import { ErrorBanner } from "./ui/form/error-banner";
-import { PendingFieldset } from "./ui/form/pending-fieldset";
-import { Label } from "./ui/label";
-import { Input } from "./ui/input";
-import { FirstError } from "./ui/form/first-error";
-import { SubmitButton } from "./ui/form/submit-button";
+
+import { ErrorBanner } from "@/components/ui/form/error-banner";
+import { PendingFieldset } from "@/components/ui/form/pending-fieldset";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
+import { FirstError } from "@/components/ui/form/first-error";
+import { SubmitButton } from "@/components/ui/form/submit-button";
 
 export type FieldErrors = Partial<{
   firstName: string[];

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { peekFlash } from "@/lib/flash";
 import { loginAction } from "@/features/iam/server/auth";
 
-import { AuthForm } from "@/components/auth-form";
+import { AuthForm } from "@/features/iam/components/auth-form";
 import { Button } from "@/components/ui/button";
 import {
   Card,
