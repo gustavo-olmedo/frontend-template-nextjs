@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { apiFetch } from "@/lib/api-fetch";
-import { User } from "@/features/users/types/user";
+import { User } from "@/types/user";
 import { UserFormState } from "@/components/user-form";
 import { setFlash } from "@/lib/flash";
 import { createUserSchema, updateUserSchema } from "@/features/users/schemas";

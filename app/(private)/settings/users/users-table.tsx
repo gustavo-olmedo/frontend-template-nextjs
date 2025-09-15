@@ -9,7 +9,7 @@ import { DataTable } from "@/components/data-table";
 import { RemoveDialog } from "@/components/remove-dialog";
 import { Button } from "@/components/ui/button";
 
-import { User } from "@/features/users/types/user";
+import { User } from "@/types/user";
 import { deleteUserAction } from "@/features/users";
 
 type Meta = { total: number; page: number; lastPage: number };

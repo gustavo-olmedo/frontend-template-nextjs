@@ -1,4 +1,4 @@
-import { Role } from "@/features/iam/types/role";
+import { Role } from "@/types/role";
 
 export interface User {
   uuid: string;

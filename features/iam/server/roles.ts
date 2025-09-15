@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { apiFetch } from "@/lib/api-fetch";
 import { setFlash } from "@/lib/flash";
 import { createRoleSchema, updateRoleSchema } from "@/features/iam/schemas";
-import { Role } from "@/features/iam/types/role";
+import { Role } from "@/types/role";
 
 export async function getRoles() {
   const res = await apiFetch("/api/roles");

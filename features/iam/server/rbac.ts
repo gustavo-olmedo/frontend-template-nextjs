@@ -1,6 +1,6 @@
 "use server";
 
-import { User } from "@/features/users/types/user";
+import { User } from "@/types/user";
 
 export async function can(user: User | null | undefined, permission: string) {
   if (!user?.role) return false;
