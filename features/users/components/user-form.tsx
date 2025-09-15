@@ -18,9 +18,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { ErrorBanner } from "@/components/ui/form/error-banner";
-import { PendingFieldset } from "@/components/ui/form/pending-fieldset";
-import { FirstError } from "@/components/ui/form/first-error";
+import { ErrorBanner } from "@/components/ui/forms/error-banner";
+import { PendingFieldset } from "@/components/ui/forms/pending-fieldset";
+import { FirstError } from "@/components/ui/forms/first-error";
 
 import type { Role } from "@/types/role";
 import type { User } from "@/types/user";
