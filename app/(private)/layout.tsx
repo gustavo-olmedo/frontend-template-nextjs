@@ -1,8 +1,8 @@
-import { AppSidebar } from "@/components/app-sidebar";
-import { AppNavbar } from "@/components/app-navbar";
+import { AppSidebar } from "@/components/app/app-sidebar";
+import { AppNavbar } from "@/components/app/app-navbar";
 
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { AppBreadcrumb } from "@/components/app-breadcrumb";
+import { AppBreadcrumb } from "@/components/app/app-breadcrumb";
 
 export default function PrivateLayout({
   children,
