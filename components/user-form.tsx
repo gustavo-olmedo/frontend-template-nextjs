@@ -20,7 +20,7 @@ import { Separator } from "@/components/ui/separator";
 import { Save, Loader2 } from "lucide-react";
 
 import type { Role } from "@/types/role";
-import type { User } from "@/types/user";
+import type { User } from "@/features/users/types/user";
 import { ErrorBanner } from "./ui/form/error-banner";
 import { PendingFieldset } from "./ui/form/pending-fieldset";
 import { FirstError } from "./ui/form/first-error";
