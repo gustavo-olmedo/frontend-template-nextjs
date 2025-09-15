@@ -11,7 +11,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { FlashToaster } from "@/components/ui/flash-taster";
-import { RoleForm } from "@/components/role-form";
+import { RoleForm } from "@/features/iam/components/role-form";
 
 export default async function UpdateRolePage({
   searchParams,

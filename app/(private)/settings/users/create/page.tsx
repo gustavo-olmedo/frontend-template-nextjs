@@ -3,7 +3,7 @@ import { getRoles } from "@/features/iam";
 import { createUserAction } from "@/features/users";
 
 import { FlashToaster } from "@/components/ui/flash-taster";
-import { UserForm } from "@/components/user-form";
+import { UserForm } from "@/features/users/components/user-form";
 import {
   Card,
   CardContent,

@@ -6,7 +6,7 @@ import { peekFlash } from "@/lib/flash";
 
 import { Button } from "@/components/ui/button";
 import { FlashToaster } from "@/components/ui/flash-taster";
-import { RolesList } from "./roles-list";
+import { RolesList } from "@/features/iam/components/roles-list";
 
 export default async function RolesPage() {
   const roles = await getRoles();

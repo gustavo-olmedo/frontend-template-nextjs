@@ -6,7 +6,7 @@ import { peekFlash } from "@/lib/flash";
 
 import { Button } from "@/components/ui/button";
 import { FlashToaster } from "@/components/ui/flash-taster";
-import { RoleForm } from "@/components/role-form";
+import { RoleForm } from "@/features/iam/components/role-form";
 
 export default async function CreateRolePage() {
   const [permissions, flash] = await Promise.all([

@@ -4,6 +4,7 @@ import Form from "next/form";
 import { useActionState, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useFormStatus } from "react-dom";
+import { Save, Loader2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -11,13 +12,12 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
-import { Save, Loader2 } from "lucide-react";
+import { FirstError } from "@/components/ui/form/first-error";
+import { ErrorBanner } from "@/components/ui/form/error-banner";
 
+import { RoleFormState } from "@/features/iam/server/roles";
 import type { Permission } from "@/types/permission";
 import type { Role } from "@/types/role";
-import { RoleFormState } from "@/app/(private)/settings/roles/server-actions";
-import { FirstError } from "./ui/form/first-error";
-import { ErrorBanner } from "./ui/form/error-banner";
 
 export type RoleFormAction = (
   prev: RoleFormState,

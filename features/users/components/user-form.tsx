@@ -3,27 +3,27 @@
 import Form from "next/form";
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
+import { Save, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 
-import { Label } from "./ui/label";
-import { Input } from "./ui/input";
+import { Label } from "@/components/ui/label";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "./ui/select";
+} from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { Save, Loader2 } from "lucide-react";
+import { ErrorBanner } from "@/components/ui/form/error-banner";
+import { PendingFieldset } from "@/components/ui/form/pending-fieldset";
+import { FirstError } from "@/components/ui/form/first-error";
 
 import type { Role } from "@/types/role";
 import type { User } from "@/types/user";
-import { ErrorBanner } from "./ui/form/error-banner";
-import { PendingFieldset } from "./ui/form/pending-fieldset";
-import { FirstError } from "./ui/form/first-error";
 
 export type FieldErrors = Partial<{
   firstName: string[];

@@ -6,7 +6,7 @@ import { listUsers } from "@/features/users";
 
 import { Button } from "@/components/ui/button";
 import { FlashToaster } from "@/components/ui/flash-taster";
-import { UsersTable } from "./users-table";
+import { UsersTable } from "@/features/users/components/users-table";
 
 export default async function UsersPage({
   searchParams,

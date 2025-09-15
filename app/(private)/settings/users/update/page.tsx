@@ -4,7 +4,7 @@ import { peekFlash } from "@/lib/flash";
 import { getRoles } from "@/features/iam";
 import { getUserByUUID, updateUserAction } from "@/features/users";
 
-import { UserForm } from "@/components/user-form";
+import { UserForm } from "@/features/users/components/user-form";
 import { FlashToaster } from "@/components/ui/flash-taster";
 import {
   Card,
