@@ -1,5 +1,8 @@
 "use client";
 
+import { useState, ReactNode } from "react";
+import { AlertTriangle } from "lucide-react";
+
 import {
   Dialog,
   DialogTrigger,
@@ -10,8 +13,6 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { useState, ReactNode } from "react";
-import { AlertTriangle } from "lucide-react";
 
 type RemoveDialogProps = {
   title?: string;

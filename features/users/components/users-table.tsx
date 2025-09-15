@@ -5,8 +5,8 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { ColumnDef } from "@tanstack/react-table";
 import { Edit, Trash2 } from "lucide-react";
 
-import { DataTable } from "@/components/data-table";
-import { RemoveDialog } from "@/components/remove-dialog";
+import { DataTable } from "@/components/common/data-table";
+import { RemoveDialog } from "@/components/common/remove-dialog";
 import { Button } from "@/components/ui/button";
 
 import { User } from "@/types/user";

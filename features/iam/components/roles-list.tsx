@@ -17,7 +17,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { RemoveDialog } from "@/components/remove-dialog";
+import { RemoveDialog } from "@/components/common/remove-dialog";
 import { Role } from "@/types/role";
 
 export function RolesList({ roles = [] }: { roles?: Role[] }) {
