@@ -3,12 +3,12 @@
 import Form from "next/form";
 import { useActionState } from "react";
 
-import { ErrorBanner } from "@/components/ui/forms/error-banner";
-import { PendingFieldset } from "@/components/ui/forms/pending-fieldset";
+import { ErrorBanner } from "@/components/forms/error-banner";
+import { PendingFieldset } from "@/components/forms/pending-fieldset";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
-import { FirstError } from "@/components/ui/forms/first-error";
-import { SubmitButton } from "@/components/ui/forms/submit-button";
+import { FirstError } from "@/components/forms/first-error";
+import { SubmitButton } from "@/components/forms/submit-button";
 
 export type FieldErrors = Partial<{
   firstName: string[];

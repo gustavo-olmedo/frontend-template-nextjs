@@ -12,8 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Separator } from "@/components/ui/separator";
-import { FirstError } from "@/components/ui/forms/first-error";
-import { ErrorBanner } from "@/components/ui/forms/error-banner";
+import { FirstError } from "@/components/forms/first-error";
+import { ErrorBanner } from "@/components/forms/error-banner";
 
 import { RoleFormState } from "@/features/iam/server/roles";
 import type { Permission } from "@/types/permission";
