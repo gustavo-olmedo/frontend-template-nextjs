@@ -10,7 +10,7 @@ import { RemoveDialog } from "@/components/remove-dialog";
 import { Button } from "@/components/ui/button";
 
 import { User } from "@/types/user";
-import { deleteUserAction } from "@/features/settings";
+import { deleteUserAction } from "@/features/users";
 
 type Meta = { total: number; page: number; lastPage: number };
 
