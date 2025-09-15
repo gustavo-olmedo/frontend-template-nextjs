@@ -1,8 +1,8 @@
 import { redirect } from "next/navigation";
 
 import { apiFetch } from "@/lib/api-fetch";
-import { Permission } from "@/types/permission";
 import { setFlash } from "@/lib/flash";
+import { Permission } from "@/features/iam/types/permission";
 
 export async function getPermissions() {
   const res = await apiFetch("/api/permissions");

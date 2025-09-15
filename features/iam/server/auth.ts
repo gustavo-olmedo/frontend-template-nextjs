@@ -3,7 +3,7 @@ import { decodeJwt } from "jose";
 import { redirect } from "next/navigation";
 
 import { setFlash } from "@/lib/flash";
-import { loginSchema, registerSchema } from "../schemas";
+import { loginSchema, registerSchema } from "@/features/iam/schemas";
 
 export type AuthFormState =
   | { ok: true }

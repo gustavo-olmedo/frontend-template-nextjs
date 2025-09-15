@@ -6,7 +6,7 @@ import { apiFetch } from "@/lib/api-fetch";
 import { User } from "@/features/users/types/user";
 import { UserFormState } from "@/components/user-form";
 import { setFlash } from "@/lib/flash";
-import { createUserSchema, updateUserSchema } from "../schemas";
+import { createUserSchema, updateUserSchema } from "@/features/users/schemas";
 
 export async function listUsers(params: { search?: string; page?: number }) {
   const queryString = new URLSearchParams();

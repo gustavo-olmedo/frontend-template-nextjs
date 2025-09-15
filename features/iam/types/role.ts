@@ -1,4 +1,4 @@
-import { Permission } from "./permission";
+import { Permission } from "@/features/iam/types/permission";
 
 export interface Role {
   uuid: string;
