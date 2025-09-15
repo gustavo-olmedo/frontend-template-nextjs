@@ -1,9 +1,10 @@
-import { UserForm } from "@/components/user-form";
 import { notFound } from "next/navigation";
+
 import { peekFlash } from "@/lib/flash";
+import { getRoles, getUserByUUID, updateUserAction } from "@/features/iam";
+
+import { UserForm } from "@/components/user-form";
 import { FlashToaster } from "@/components/ui/flash-taster";
-import { getRoles, getUserByUUID } from "../server-queries";
-import { updateUserAction } from "../server-actions";
 import {
   Card,
   CardContent,

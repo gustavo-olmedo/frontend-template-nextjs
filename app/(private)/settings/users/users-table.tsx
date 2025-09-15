@@ -1,16 +1,16 @@
 "use client";
 
 import { useOptimistic, useTransition } from "react";
-import { ColumnDef } from "@tanstack/react-table";
-import { Edit, Pencil, Trash, Trash2 } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { ColumnDef } from "@tanstack/react-table";
+import { Edit, Trash2 } from "lucide-react";
 
 import { DataTable } from "@/components/data-table";
 import { RemoveDialog } from "@/components/remove-dialog";
 import { Button } from "@/components/ui/button";
 
 import { User } from "@/types/user";
-import { deleteUserAction } from "./server-actions";
+import { deleteUserAction } from "@/features/iam";
 
 type Meta = { total: number; page: number; lastPage: number };
 

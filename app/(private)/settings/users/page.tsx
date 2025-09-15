@@ -1,11 +1,11 @@
 import Link from "next/link";
 import { Plus } from "lucide-react";
 
+import { peekFlash } from "@/lib/flash";
+import { listUsers } from "@/features/iam";
+
 import { Button } from "@/components/ui/button";
 import { FlashToaster } from "@/components/ui/flash-taster";
-import { peekFlash } from "@/lib/flash";
-
-import { listUsers } from "./server-queries";
 import { UsersTable } from "./users-table";
 
 export default async function UsersPage({

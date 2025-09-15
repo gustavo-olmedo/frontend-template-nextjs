@@ -1,3 +1,5 @@
+"use server";
+
 import { cookies, headers } from "next/headers";
 
 const BASE = process.env.BACKEND_URL!;

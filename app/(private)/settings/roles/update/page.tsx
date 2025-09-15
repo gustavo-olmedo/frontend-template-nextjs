@@ -1,14 +1,17 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { notFound } from "next/navigation";
+
+import { peekFlash } from "@/lib/flash";
+import {
+  getPermissions,
+  getRoleByUUID,
+  updateRoleAction,
+} from "@/features/iam";
 
 import { Button } from "@/components/ui/button";
 import { FlashToaster } from "@/components/ui/flash-taster";
-import { peekFlash } from "@/lib/flash";
-
-import { getPermissions, getRoleByUUID } from "../server-queries";
-import { updateRoleAction } from "../server-actions";
 import { RoleForm } from "@/components/role-form";
-import { notFound } from "next/navigation";
 
 export default async function UpdateRolePage({
   searchParams,

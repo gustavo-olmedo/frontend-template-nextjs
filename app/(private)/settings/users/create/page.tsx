@@ -1,9 +1,8 @@
+import { peekFlash } from "@/lib/flash";
+import { createUserAction, getRoles } from "@/features/iam";
+
 import { FlashToaster } from "@/components/ui/flash-taster";
 import { UserForm } from "@/components/user-form";
-import { peekFlash } from "@/lib/flash";
-
-import { getRoles } from "../server-queries";
-import { createUserAction } from "../server-actions";
 import {
   Card,
   CardContent,

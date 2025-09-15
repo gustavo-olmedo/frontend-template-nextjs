@@ -1,10 +1,37 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { z } from "zod";
 
-import { setFlash } from "@/lib/flash";
 import { apiFetch } from "@/lib/api-fetch";
+import { Role } from "@/types/role";
+import { setFlash } from "@/lib/flash";
+import { createRoleSchema, updateRoleSchema } from "../schemas";
+
+export async function getRoles() {
+  const res = await apiFetch("/api/roles");
+
+  if (res.status === 401) redirect("/login");
+  if (!res.ok) {
+    setFlash({ type: "error", message: "Failed to fetch roles." });
+    return;
+  }
+
+  const roles = await res.json();
+  return roles as Role[];
+}
+
+export async function getRoleByUUID(uuid: string) {
+  const res = await apiFetch(`/api/roles/${uuid}`);
+
+  if (res.status === 401) redirect("/login");
+  if (!res.ok) {
+    setFlash({ type: "error", message: "Failed to fetch role." });
+    return;
+  }
+
+  const role = await res.json();
+  return role as Role;
+}
 
 export type RoleFieldErrors = Partial<{
   name: string[];
@@ -31,11 +58,6 @@ export async function deleteRoleAction(
   redirect(returnTo);
 }
 
-const createSchema = z.object({
-  name: z.string().trim().min(1, "Role name is required"),
-  permissionUUIDs: z.array(z.string()).min(1, "Select at least one permission"),
-});
-
 export async function createRoleAction(
   _prev: RoleFormState,
   formData: FormData
@@ -45,7 +67,7 @@ export async function createRoleAction(
     permissionUUIDs: formData.getAll("permissionUUIDs").map(String),
   };
 
-  const parsed = createSchema.safeParse(data);
+  const parsed = createRoleSchema.safeParse(data);
   if (!parsed.success) {
     const { fieldErrors, formErrors } = parsed.error.flatten();
     return { ok: false, message: formErrors[0], fieldErrors };
@@ -66,10 +88,6 @@ export async function createRoleAction(
   redirect("/settings/roles");
 }
 
-const updateSchema = createSchema.extend({
-  uuid: z.string().uuid("Invalid role id"),
-});
-
 export async function updateRoleAction(
   _prev: RoleFormState,
   formData: FormData
@@ -80,7 +98,7 @@ export async function updateRoleAction(
     permissionUUIDs: formData.getAll("permissionUUIDs").map(String),
   };
 
-  const parsed = updateSchema.safeParse(data);
+  const parsed = updateRoleSchema.safeParse(data);
   if (!parsed.success) {
     const { fieldErrors, formErrors } = parsed.error.flatten();
     return { ok: false, message: formErrors[0], fieldErrors };

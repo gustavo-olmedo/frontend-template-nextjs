@@ -1,12 +1,11 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
-import { Button } from "@/components/ui/button";
-import { FlashToaster } from "@/components/ui/flash-taster";
+import { createRoleAction, getPermissions } from "@/features/iam";
 import { peekFlash } from "@/lib/flash";
 
-import { getPermissions } from "../server-queries";
-import { createRoleAction } from "../server-actions";
+import { Button } from "@/components/ui/button";
+import { FlashToaster } from "@/components/ui/flash-taster";
 import { RoleForm } from "@/components/role-form";
 
 export default async function CreateRolePage() {

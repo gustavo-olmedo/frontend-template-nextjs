@@ -1,15 +1,11 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
-import { z } from "zod";
 import { decodeJwt } from "jose";
 import { redirect } from "next/navigation";
-import { setFlash } from "@/lib/flash";
 
-const loginSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(5),
-});
+import { setFlash } from "@/lib/flash";
+import { loginSchema, registerSchema } from "../schemas";
 
 export type AuthFormState =
   | { ok: true }
@@ -98,7 +94,6 @@ export async function loginAction(
   });
 
   const data = await res.json();
-  console.log("data", data);
   const displayName = data?.user?.firstName ?? data?.user?.email;
 
   setFlash({
@@ -109,19 +104,6 @@ export async function loginAction(
   });
   redirect(redirectTo);
 }
-
-const registerSchema = z
-  .object({
-    firstName: z.string().min(1),
-    lastName: z.string().min(1),
-    email: z.string().email(),
-    password: z.string().min(5),
-    passwordConfirm: z.string().min(5),
-  })
-  .refine((d) => d.password === d.passwordConfirm, {
-    message: "Passwords do not match",
-    path: ["passwordConfirm"],
-  });
 
 export async function registerAction(
   _prev: AuthFormState,

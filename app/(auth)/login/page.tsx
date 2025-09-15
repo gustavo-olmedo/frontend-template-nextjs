@@ -1,6 +1,9 @@
 import Link from "next/link";
+
+import { peekFlash } from "@/lib/flash";
+import { loginAction } from "@/features/iam/server/auth";
+
 import { AuthForm } from "@/components/auth-form";
-import { loginAction } from "../server-actions";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,7 +13,6 @@ import {
   CardContent,
   CardFooter,
 } from "@/components/ui/card";
-import { peekFlash } from "@/lib/flash";
 import { FlashToaster } from "@/components/ui/flash-taster";
 
 type AuthFormState =

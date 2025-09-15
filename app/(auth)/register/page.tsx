@@ -1,6 +1,9 @@
 import Link from "next/link";
+
+import { registerAction } from "@/features/iam/server/auth";
+import { peekFlash } from "@/lib/flash";
+
 import { AuthForm } from "@/components/auth-form";
-import { registerAction } from "../server-actions";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -10,7 +13,6 @@ import {
   CardContent,
   CardFooter,
 } from "@/components/ui/card";
-import { peekFlash } from "@/lib/flash";
 import { FlashToaster } from "@/components/ui/flash-taster";
 
 export default async function RegisterPage() {

@@ -1,8 +1,10 @@
 import Link from "next/link";
-import { Button } from "@/components/ui/button";
 import { Plus } from "lucide-react";
-import { getRoles } from "./server-queries";
+
+import { getRoles } from "@/features/iam";
 import { peekFlash } from "@/lib/flash";
+
+import { Button } from "@/components/ui/button";
 import { FlashToaster } from "@/components/ui/flash-taster";
 import { RolesList } from "./roles-list";
 
