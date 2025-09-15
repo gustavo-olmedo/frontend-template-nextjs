@@ -1,5 +1,6 @@
 import { peekFlash } from "@/lib/flash";
-import { createUserAction, getRoles } from "@/features/iam";
+import { getRoles } from "@/features/iam";
+import { createUserAction } from "@/features/settings";
 
 import { FlashToaster } from "@/components/ui/flash-taster";
 import { UserForm } from "@/components/user-form";

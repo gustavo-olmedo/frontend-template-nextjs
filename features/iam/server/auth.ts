@@ -1,5 +1,3 @@
-"use server";
-
 import { cookies, headers } from "next/headers";
 import { decodeJwt } from "jose";
 import { redirect } from "next/navigation";

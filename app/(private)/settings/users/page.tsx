@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Plus } from "lucide-react";
 
 import { peekFlash } from "@/lib/flash";
-import { listUsers } from "@/features/iam";
+import { listUsers } from "@/features/settings";
 
 import { Button } from "@/components/ui/button";
 import { FlashToaster } from "@/components/ui/flash-taster";

@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 
 import { peekFlash } from "@/lib/flash";
-import { getRoles, getUserByUUID, updateUserAction } from "@/features/iam";
+import { getRoles } from "@/features/iam";
+import { getUserByUUID, updateUserAction } from "@/features/settings";
 
 import { UserForm } from "@/components/user-form";
 import { FlashToaster } from "@/components/ui/flash-taster";
