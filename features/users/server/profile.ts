@@ -18,8 +18,8 @@ export async function getProfile() {
     setFlash({ type: "error", message: "Failed to fetch profile." });
     return;
   }
-  const user = (await res.json()) as User;
-  return user;
+  const user = await res.json();
+  return user as User;
 }
 
 export async function updateProfileInfoAction(
