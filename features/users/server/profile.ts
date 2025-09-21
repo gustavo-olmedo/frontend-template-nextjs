@@ -105,8 +105,8 @@ export async function updateProfileAvatarAction(
   body.set("avatar", file, file.name);
 
   const res = await apiFetch("/api/users/avatar", {
-    method: "PATCH", // or "POST" depending on backend
-    body, // don't set Content-Type (let fetch set boundary)
+    method: "PATCH",
+    body,
   });
 
   if (!res.ok) {
