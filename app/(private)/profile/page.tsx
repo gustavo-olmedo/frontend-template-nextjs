@@ -14,14 +14,14 @@ import { ProfileImageForm } from "@/features/users/components/profile-image-form
 
 import { peekFlash } from "@/lib/flash";
 import {
-  getProfile,
+  fetchCurrentUser,
   updateProfileInfoAction,
   updateProfilePasswordAction,
   updateProfileAvatarAction,
 } from "@/features/users/server/profile";
 
 export default async function ProfilePage() {
-  const user = await getProfile();
+  const user = await fetchCurrentUser();
   const flash = await peekFlash();
 
   return (

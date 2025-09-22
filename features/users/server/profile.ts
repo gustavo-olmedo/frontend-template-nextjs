@@ -11,7 +11,7 @@ import type { ProfileInfoFormState } from "@/features/users/components/profile-i
 import type { PasswordFormState } from "@/features/users/components/profile-password-form";
 import type { AvatarFormState } from "@/features/users/components/profile-image-form";
 
-export async function getProfile() {
+export async function fetchCurrentUser() {
   const res = await apiFetch("/api/user");
   if (res.status === 401) redirect("/login");
   if (!res.ok) {
