@@ -1,24 +1,34 @@
+import { redirect } from "next/navigation";
+
 import { AppSidebar } from "@/components/app/app-sidebar";
 import { AppNavbar } from "@/components/app/app-navbar";
-
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { AppBreadcrumb } from "@/components/app/app-breadcrumb";
 
-export default function PrivateLayout({
+import { fetchCurrentUser } from "@/features/users/server/profile";
+import { CurrentUserProvider } from "@/features/iam/providers/current-user-provider";
+
+export default async function PrivateLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const user = await fetchCurrentUser();
+
+  if (!user) redirect("/login");
+
   return (
-    <div className="relative flex min-h-screen">
-      <AppNavbar />
-      <SidebarProvider>
-        <AppSidebar id="app-sidebar" className="mt-16" />
-        <SidebarInset className="mt-16">
-          <AppBreadcrumb />
-          {children}
-        </SidebarInset>
-      </SidebarProvider>
-    </div>
+    <CurrentUserProvider value={user}>
+      <div className="relative flex min-h-screen">
+        <AppNavbar user={user} />
+        <SidebarProvider>
+          <AppSidebar id="app-sidebar" className="mt-16" />
+          <SidebarInset className="mt-16">
+            <AppBreadcrumb />
+            {children}
+          </SidebarInset>
+        </SidebarProvider>
+      </div>
+    </CurrentUserProvider>
   );
 }

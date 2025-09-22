@@ -24,6 +24,7 @@ import {
 } from "@/components/ui/sheet";
 import Link from "next/link";
 import { NavUserDropdownMenu } from "./nav-user-dropdown-menu";
+import { User } from "@/types/user";
 
 interface MenuItem {
   title: string;
@@ -35,6 +36,7 @@ interface MenuItem {
 
 interface AppNavbarProps {
   menu?: MenuItem[];
+  user: User;
   auth?: {
     login: {
       title: string;
@@ -124,12 +126,13 @@ const AppNavbar = ({
     login: { title: "Login", url: "#" },
     signup: { title: "Sign up", url: "#" },
   },
+  user,
 }: AppNavbarProps) => {
   const data = {
     user: {
-      name: "Gustavo Olmedo",
-      email: "golmedo@mail.com",
-      avatar: "/avatars/shadcn.jpg",
+      name: `${user.firstName} ${user.lastName}`,
+      email: user.email,
+      avatar: user.avatarUrl || "/avatars/shadcn.jpg",
     },
   };
   return (
