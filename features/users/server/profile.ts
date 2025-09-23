@@ -24,8 +24,7 @@ export async function fetchCurrentUser() {
 
 export async function updateProfileInfoAction(
   _prev: ProfileInfoFormState,
-  formData: FormData,
-  returnTo = "/profile"
+  formData: FormData
 ): Promise<ProfileInfoFormState> {
   const parsed = profileInfoSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
@@ -39,6 +38,7 @@ export async function updateProfileInfoAction(
     body: JSON.stringify(parsed.data),
   });
 
+  if (res.status === 401) redirect("/login");
   if (!res.ok) {
     setFlash({
       type: "error",
@@ -48,13 +48,12 @@ export async function updateProfileInfoAction(
   }
 
   setFlash({ type: "success", message: "Profile updated." });
-  redirect(returnTo);
+  return { ok: true };
 }
 
 export async function updateProfilePasswordAction(
   _prev: PasswordFormState,
-  formData: FormData,
-  returnTo = "/profile"
+  formData: FormData
 ): Promise<PasswordFormState> {
   const parsed = passwordSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) {
@@ -68,13 +67,14 @@ export async function updateProfilePasswordAction(
     body: JSON.stringify(parsed.data),
   });
 
+  if (res.status === 401) redirect("/login");
   if (!res.ok) {
     setFlash({ type: "error", message: "Failed to update password." });
     return { ok: false, message: "Failed to update password." };
   }
 
   setFlash({ type: "success", message: "Password updated." });
-  redirect(returnTo);
+  return { ok: true };
 }
 
 // Avatar (multipart)
@@ -109,11 +109,12 @@ export async function updateProfileAvatarAction(
     body,
   });
 
+  if (res.status === 401) redirect("/login");
   if (!res.ok) {
     setFlash({ type: "error", message: "Failed to update profile image." });
     return { ok: false, message: "Failed to update profile image." };
   }
 
   setFlash({ type: "success", message: "Profile photo updated." });
-  redirect(returnTo);
+  return { ok: true };
 }
