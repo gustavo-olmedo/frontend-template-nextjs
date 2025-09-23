@@ -11,9 +11,9 @@ import { UsersTable } from "@/features/users/components/users-table";
 export default async function UsersPage({
   searchParams,
 }: {
-  searchParams: Promise<{ search?: string; page?: string }>;
+  searchParams: { search?: string; page?: string };
 }) {
-  const sp = await searchParams;
+  const sp = searchParams;
   const page = Number(sp.page ?? "1");
   const search = sp.search ?? "";
   const result = await listUsers({ search, page });
