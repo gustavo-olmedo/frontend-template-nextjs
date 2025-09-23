@@ -72,10 +72,7 @@ export function UsersTable({ data, meta }: { data: User[]; meta: Meta }) {
               onConfirm={() =>
                 start(async () => {
                   setOptimistic(user.uuid);
-                  await deleteUserAction(
-                    user.uuid,
-                    `${pathname}?${sp.toString()}`
-                  );
+                  await deleteUserAction(user.uuid);
                 })
               }
               trigger={

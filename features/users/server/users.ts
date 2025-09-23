@@ -37,19 +37,15 @@ export async function getUserByUUID(uuid: string) {
   return user as User;
 }
 
-export async function deleteUserAction(
-  uuid: string,
-  returnTo = "/settings/users"
-) {
+export async function deleteUserAction(uuid: string) {
   const res = await apiFetch(`/api/users/${uuid}`, { method: "DELETE" });
 
+  if (res.status === 401) redirect("/login");
   if (!res.ok) {
     setFlash({ type: "error", message: "Error deleting user." });
-    redirect(returnTo);
   }
 
   setFlash({ type: "success", message: "User deleted successfully!" });
-  redirect(returnTo);
 }
 
 export async function createUserAction(
