@@ -7,6 +7,7 @@ import { AppBreadcrumb } from "@/components/app/app-breadcrumb";
 
 import { fetchCurrentUser } from "@/features/users/server/profile";
 import { CurrentUserProvider } from "@/features/iam/providers/current-user-provider";
+import { Suspense } from "react";
 
 export default async function PrivateLayout({
   children,
@@ -24,7 +25,13 @@ export default async function PrivateLayout({
         <SidebarProvider>
           <AppSidebar id="app-sidebar" className="mt-16" />
           <SidebarInset className="mt-16">
-            <AppBreadcrumb />
+            <Suspense
+              fallback={
+                <div className="h-6 w-40 bg-muted rounded animate-pulse" />
+              }
+            >
+              <AppBreadcrumb />
+            </Suspense>
             {children}
           </SidebarInset>
         </SidebarProvider>
