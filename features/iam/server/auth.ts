@@ -135,3 +135,25 @@ export async function registerAction(
   setFlash({ type: "success", message: "Account created! Please sign in." });
   redirect("/login");
 }
+
+export async function logoutAction(): Promise<void> {
+  const h = await headers();
+  const res = await fetch(new URL("/api/logout", BACKEND), {
+    method: "POST",
+    headers: {
+      "accept-language": h.get("accept-language") ?? "",
+      "user-agent": h.get("user-agent") ?? "",
+    },
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    setFlash({ type: "error", message: "Failed to create account" });
+  }
+
+  const c = await cookies();
+  c.delete(AUTH_COOKIE_NAME);
+
+  setFlash({ type: "success", message: "Signed out successfully." });
+  redirect("/");
+}
