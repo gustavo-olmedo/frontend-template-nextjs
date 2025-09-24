@@ -1,3 +1,5 @@
+"use server";
+
 import { cookies, headers } from "next/headers";
 import { decodeJwt } from "jose";
 import { redirect } from "next/navigation";
@@ -153,7 +155,5 @@ export async function logoutAction(): Promise<void> {
 
   const c = await cookies();
   c.delete(AUTH_COOKIE_NAME);
-
-  setFlash({ type: "success", message: "Signed out successfully." });
   redirect("/");
 }
