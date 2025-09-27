@@ -150,7 +150,8 @@ export async function logoutAction(): Promise<void> {
   });
 
   if (!res.ok) {
-    setFlash({ type: "error", message: "Failed to create account" });
+    setFlash({ type: "error", message: "Failed to logout account" });
+    return;
   }
 
   const c = await cookies();
