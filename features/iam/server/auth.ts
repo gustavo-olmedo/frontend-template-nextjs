@@ -158,3 +158,46 @@ export async function logoutAction(): Promise<void> {
   c.delete(AUTH_COOKIE_NAME);
   redirect("/");
 }
+
+export async function setPasswordAction(
+  _prev: AuthFormState,
+  formData: FormData
+): Promise<AuthFormState> {
+  const token = String(formData.get("token") ?? "");
+  const password = String(formData.get("password") ?? "");
+  const passwordConfirm = String(formData.get("passwordConfirm") ?? "");
+  const type = String(formData.get("type") ?? "invite");
+
+  if (!token) return { ok: false, message: "Missing token." };
+  if (!password || !passwordConfirm)
+    return { ok: false, message: "Please fill both password fields." };
+  if (password !== passwordConfirm)
+    return { ok: false, message: "Passwords do not match." };
+  if (password.length < 8)
+    return { ok: false, message: "Password must be at least 8 characters." };
+
+  const h = await headers();
+  const res = await fetch(new URL("/api/set-password", BACKEND), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "accept-language": h.get("accept-language") ?? "",
+      "user-agent": h.get("user-agent") ?? "",
+    },
+    body: JSON.stringify({ token, password, passwordConfirm, type }),
+    cache: "no-store",
+  });
+
+  if (!res.ok) {
+    const msg =
+      res.status === 400
+        ? "Invalid or expired link."
+        : res.status === 404
+        ? "User not found."
+        : "Failed to set password.";
+    return { ok: false, message: msg };
+  }
+
+  setFlash({ type: "success", message: "Password updated. Please sign in." });
+  redirect("/login");
+}
