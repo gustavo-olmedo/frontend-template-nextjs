@@ -35,7 +35,10 @@ export function LogoutButton({
   }
 
   return (
-    <div className="flex" onClick={() => start(async () => logoutAction())}>
+    <div
+      className="flex w-full"
+      onClick={() => start(async () => logoutAction())}
+    >
       {content}
     </div>
   );
