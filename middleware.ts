@@ -31,11 +31,11 @@ function redirectToLogin(request: NextRequest) {
 // Static files (/_next/static)
 // Optimized images (/_next/image)
 // The favicon (/favicon.ico)
-// Public auth pages (/, /login, /register)
+// Public auth pages (/, /login, /register, /set-password, /forgot-password)
 // Auth-related API routes (/api/auth, /api/register and /api/login)
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|login|register|api/auth|api/login|api/register|$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|login|register|set-password|forgot-password|api/auth|api/login|api/register|$).*)",
   ],
 };
