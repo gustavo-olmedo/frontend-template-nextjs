@@ -4,7 +4,7 @@ import { cookies, headers } from "next/headers";
 import { decodeJwt } from "jose";
 import { redirect } from "next/navigation";
 
-import { setFlash } from "@/lib/flash";
+import { setFlash, setFlashWithCookie } from "@/lib/flash";
 import { loginSchema, registerSchema } from "@/features/iam/schemas";
 
 export type AuthFormState =
@@ -134,7 +134,11 @@ export async function registerAction(
     return { ok: false, message: "Failed to create account" };
   }
 
-  setFlash({ type: "success", message: "Account created! Please sign in." });
+  const cookie = await cookies();
+  setFlashWithCookie(cookie, {
+    type: "success",
+    message: "Account created! Please sign in.",
+  });
   redirect("/login");
 }
 
@@ -198,6 +202,10 @@ export async function setPasswordAction(
     return { ok: false, message: msg };
   }
 
-  setFlash({ type: "success", message: "Password updated. Please sign in." });
+  const cookie = await cookies();
+  setFlashWithCookie(cookie, {
+    type: "success",
+    message: "Password created. Please sign in.",
+  });
   redirect("/login");
 }
