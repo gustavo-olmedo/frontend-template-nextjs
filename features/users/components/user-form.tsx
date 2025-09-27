@@ -69,12 +69,14 @@ export function UserForm({
   user,
   isCreate = true,
   children,
+  credentialsEnabled = false,
 }: {
   action: UserFormAction;
   roles?: Role[];
   user?: User;
   isCreate?: boolean;
   children?: React.ReactNode;
+  credentialsEnabled?: boolean;
 }) {
   const router = useRouter();
 
@@ -171,7 +173,7 @@ export function UserForm({
       </Card>
 
       {/* Card: Credentials (create only) */}
-      {isCreate && (
+      {credentialsEnabled && isCreate && (
         <Card>
           <CardHeader>
             <CardTitle>Credentials</CardTitle>
