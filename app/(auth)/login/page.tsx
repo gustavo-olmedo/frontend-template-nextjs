@@ -48,13 +48,19 @@ export default async function LoginPage({
             <AuthForm mode="login" action={action} submitLabel="Sign in" />
           </CardContent>
 
-          <CardFooter className="justify-center">
-            <p className="text-sm text-muted-foreground">
-              Don&apos;t have an account?{" "}
-              <Button asChild variant="link" className="px-0">
-                <Link href="/register">Sign up</Link>
+          <CardFooter className="px-6 pb-6">
+            <div className="w-full flex flex-col items-center gap-1 text-sm">
+              <Button asChild variant="link" className="px-0 text-sm">
+                <Link href="/forgot-password">Forgot your password?</Link>
               </Button>
-            </p>
+
+              <p className="text-muted-foreground">
+                Don&apos;t have an account?{" "}
+                <Button asChild variant="link" className="px-0 text-sm">
+                  <Link href="/register">Sign up</Link>
+                </Button>
+              </p>
+            </div>
           </CardFooter>
         </Card>
       </div>
