@@ -1,4 +1,5 @@
-import { Book, Code2, LogOut, Menu, Sunset, Trees, Zap } from "lucide-react";
+"use client";
+import { Book, Code2, Menu, Sunset, Trees, Zap } from "lucide-react";
 
 import {
   Accordion,
@@ -25,6 +26,7 @@ import {
 import Link from "next/link";
 import { NavUserDropdownMenu } from "./nav-user-dropdown-menu";
 import { User } from "@/types/user";
+import { logoutAction } from "@/features/iam/server/auth";
 
 interface MenuItem {
   title: string;
@@ -38,11 +40,7 @@ interface AppNavbarProps {
   menu?: MenuItem[];
   user: User;
   auth?: {
-    login: {
-      title: string;
-      url: string;
-    };
-    signup: {
+    logout: {
       title: string;
       url: string;
     };
@@ -123,8 +121,7 @@ const AppNavbar = ({
     },
   ],
   auth = {
-    login: { title: "Login", url: "#" },
-    signup: { title: "Sign up", url: "#" },
+    logout: { title: "Logout", url: "#" },
   },
   user,
 }: AppNavbarProps) => {
@@ -168,6 +165,7 @@ const AppNavbar = ({
               <span className="font-medium">Frontend Template</span>
             </Link>
             <Sheet>
+              {/*  TODO ver porque no aparece */}
               <SheetTrigger asChild>
                 <Button variant="outline" size="icon">
                   <Menu className="size-4" />
@@ -178,7 +176,7 @@ const AppNavbar = ({
                   <SheetTitle>
                     <Link href="/" className="flex items-center gap-2">
                       <Code2 className="h-5 w-5" />
-                      <span className="font-medium">Frontend Template</span>
+                      <span className="font-medium">Frontend Templates</span>
                     </Link>
                   </SheetTitle>
                 </SheetHeader>
@@ -192,19 +190,7 @@ const AppNavbar = ({
                   </Accordion>
 
                   <div className="flex flex-col gap-3">
-                    <Button asChild variant="outline">
-                      <a href={auth.login.url}>{auth.login.title}</a>
-                    </Button>
-                    <Button asChild>
-                      <a href={auth.signup.url}>{auth.signup.title}</a>
-                    </Button>
-                    <Link
-                      href="/register"
-                      className="flex align-middle justify-center font-semibold text-gray-800 hover:underline dark:text-zinc-200"
-                    >
-                      <LogOut />
-                      Log out
-                    </Link>
+                    <Button onClick={logoutAction}>{auth.logout.title}</Button>
                   </div>
                 </div>
               </SheetContent>
