@@ -5,7 +5,11 @@ import { decodeJwt } from "jose";
 import { redirect } from "next/navigation";
 
 import { setFlash, setFlashWithCookie } from "@/lib/flash";
-import { loginSchema, registerSchema } from "@/features/iam/schemas";
+import {
+  forgotPasswordSchema,
+  loginSchema,
+  registerSchema,
+} from "@/features/iam/schemas";
 
 export type AuthFormState =
   | { ok: true }
@@ -206,6 +210,42 @@ export async function setPasswordAction(
   setFlashWithCookie(cookie, {
     type: "success",
     message: "Password created. Please sign in.",
+  });
+  redirect("/login");
+}
+
+export async function forgotPasswordAction(
+  _prev: AuthFormState,
+  formData: FormData
+): Promise<AuthFormState> {
+  const parsed = forgotPasswordSchema.safeParse(Object.fromEntries(formData));
+  if (!parsed.success) {
+    const { fieldErrors, formErrors } = parsed.error.flatten();
+    return { ok: false, message: formErrors[0], fieldErrors };
+  }
+
+  const h = await headers();
+  const res = await fetch(new URL("/api/forgot-password", BACKEND), {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "accept-language": h.get("accept-language") ?? "",
+      "user-agent": h.get("user-agent") ?? "",
+    },
+    body: JSON.stringify(parsed.data),
+    cache: "no-store",
+  });
+
+  // We don't leak user existence. On any backend outcome,
+  // show the same success flash unless it’s a hard failure.
+  if (!res.ok) {
+    return { ok: false, message: "Failed to start password reset" };
+  }
+
+  const cookieStore = await cookies();
+  setFlashWithCookie(cookieStore, {
+    type: "success",
+    message: "If that email exists, we've sent a link to reset your password.",
   });
   redirect("/login");
 }
