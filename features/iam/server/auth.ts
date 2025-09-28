@@ -207,9 +207,10 @@ export async function setPasswordAction(
   }
 
   const cookie = await cookies();
+  const operationMsg = type === "invite" ? "created" : "updated";
   setFlashWithCookie(cookie, {
     type: "success",
-    message: "Password created. Please sign in.",
+    message: `Password ${operationMsg}. Please sign in.`,
   });
   redirect("/login");
 }
