@@ -12,10 +12,11 @@ import { SetPasswordForm } from "@/features/iam/components/set-password-form";
 export default async function SetPasswordPage({
   searchParams,
 }: {
-  searchParams: Promise<{ token?: string }>;
+  searchParams: Promise<{ token?: string; type?: "invite" | "reset" }>;
 }) {
   const sp = await searchParams;
   const token = sp.token ?? "";
+  const type = sp.type === "reset" ? "reset" : "invite";
   const flash = await peekFlash();
 
   return (
@@ -33,7 +34,7 @@ export default async function SetPasswordPage({
           </CardHeader>
 
           <CardContent>
-            <SetPasswordForm token={token} type="invite" />
+            <SetPasswordForm token={token} type={type} />
           </CardContent>
         </Card>
       </div>
