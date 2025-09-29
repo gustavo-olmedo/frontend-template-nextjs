@@ -34,6 +34,7 @@ export default async function RegisterPage() {
               mode="register"
               action={registerAction}
               submitLabel="Sign up"
+              className="w-full max-w-none md:max-w-none lg:max-w-none px-0 sm:px-0 md:px-0 lg:px-0"
             />
           </CardContent>
 
