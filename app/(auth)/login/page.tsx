@@ -1,9 +1,8 @@
 import Link from "next/link";
-
 import { peekFlash } from "@/lib/flash";
 import { loginAction } from "@/features/iam/server/auth";
-
 import { AuthForm } from "@/features/iam/components/auth-form";
+import { GoogleButton } from "@/features/iam/components/google-button";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -41,14 +40,37 @@ export default async function LoginPage({
         <Card className="rounded-2xl shadow-sm">
           <CardHeader className="text-center space-y-1">
             <CardTitle className="text-xl">Sign in</CardTitle>
-            <CardDescription>Use your email and password.</CardDescription>
+            <CardDescription>Continue with Google or email.</CardDescription>
           </CardHeader>
 
           <CardContent>
-            <AuthForm mode="login" action={action} submitLabel="Sign in" />
+            <div className="mx-auto w-full max-w-sm sm:max-w-md pt-1">
+              <div className="w-full">
+                <GoogleButton redirectTo={redirectTo} />
+              </div>
+
+              {/* or divider */}
+              <div className="relative my-4">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center text-xs uppercase">
+                  <span className="bg-background px-2 text-muted-foreground">
+                    or
+                  </span>
+                </div>
+              </div>
+
+              <AuthForm
+                mode="login"
+                action={action}
+                submitLabel="Sign in"
+                className="w-full max-w-none md:max-w-none lg:max-w-none px-0 sm:px-0 md:px-0 lg:px-0"
+              />
+            </div>
           </CardContent>
 
-          <CardFooter className="px-6 pb-6">
+          <CardFooter className="px-6">
             <div className="w-full flex flex-col items-center gap-1 text-sm">
               <Button asChild variant="link" className="px-0 text-sm">
                 <Link href="/forgot-password">Forgot your password?</Link>
