@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
 import { FirstError } from "@/components/forms/first-error";
 import { SubmitButton } from "@/components/forms/submit-button";
+import { cn } from "@/lib/utils";
 
 export type FieldErrors = Partial<{
   firstName: string[];
@@ -33,12 +34,14 @@ export function AuthForm({
   submitLabel, // now optional
   defaultEmail = "",
   children,
+  className,
 }: {
   mode: "login" | "register";
   action: AuthFormAction;
   submitLabel?: string;
   defaultEmail?: string;
   children?: React.ReactNode;
+  className?: string;
 }) {
   const [state, formAction] = useActionState<AuthFormState, FormData>(action, {
     ok: true,
@@ -52,17 +55,16 @@ export function AuthForm({
     <Form
       action={formAction}
       noValidate
-      className="
-        mx-auto w-full
-        max-w-md md:max-w-lg lg:max-w-xl
-        px-2 sm:px-4 md:px-6
-      "
+      className={cn(
+        "mx-auto w-full max-w-md md:max-w-lg lg:max-w-xl px-2 sm:px-4 md:px-6",
+        className
+      )}
     >
       <ErrorBanner formError={formError} />
 
       <PendingFieldset>
         {/* Fields */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-2">
           {isRegister && (
             <>
               <div className="flex flex-col">
