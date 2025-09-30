@@ -57,7 +57,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
         if (!res.ok) {
           console.error("SSO exchange failed", res.status, await res.text());
-          return "/login?error=sso_exchange_failed";
+          return "/login?error=sso_exchange_failed"; //TODO handle this error in login
         }
 
         const setCookie = res.headers.get("set-cookie");
