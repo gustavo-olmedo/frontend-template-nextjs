@@ -2,6 +2,7 @@ import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import { cookies } from "next/headers";
 import { decodeJwt } from "jose";
+import { randomUUID } from "crypto";
 
 const BACKEND = new URL(process.env.BACKEND_URL!);
 const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "jwt";
@@ -49,10 +50,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
   callbacks: {
     async signIn({ account }) {
       if (account?.provider === "google" && account.id_token) {
+        const appInstanceId = randomUUID();
         const res = await fetch(new URL("api/sso/google", BACKEND), {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ idToken: account.id_token }),
+          body: JSON.stringify({ idToken: account.id_token, appInstanceId }),
           cache: "no-store",
         });
         if (!res.ok) {
