@@ -3,6 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { decodeJwt } from "jose";
 import { redirect } from "next/navigation";
+import { randomUUID } from "crypto";
 
 import { setFlash, setFlashWithCookie } from "@/lib/flash";
 import {
@@ -10,7 +11,6 @@ import {
   loginSchema,
   registerSchema,
 } from "@/features/iam/schemas";
-import { randomUUID } from "crypto";
 
 export type AuthFormState =
   | { ok: true }
