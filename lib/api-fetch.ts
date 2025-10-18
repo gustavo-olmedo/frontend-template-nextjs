@@ -3,15 +3,16 @@
 import { cookies, headers } from "next/headers";
 
 const BASE = process.env.BACKEND_URL!;
+const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "jwt";
 
 async function buildHeaders(init?: HeadersInit) {
   const h = new Headers(init);
   const incommingHeaders = await headers();
 
   // Read cookie and forward it to the backend
-  const jwt = (await cookies()).get("jwt")?.value;
+  const jwt = (await cookies()).get(AUTH_COOKIE_NAME)?.value;
   if (jwt) {
-    if (!h.has("cookie")) h.set("cookie", `jwt=${jwt}`);
+    if (!h.has("cookie")) h.set("cookie", `${AUTH_COOKIE_NAME}=${jwt}`);
     if (!h.has("authorization")) h.set("authorization", `Bearer ${jwt}`);
   }
 
