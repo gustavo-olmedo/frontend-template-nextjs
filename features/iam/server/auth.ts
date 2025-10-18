@@ -10,6 +10,7 @@ import {
   loginSchema,
   registerSchema,
 } from "@/features/iam/schemas";
+import { randomUUID } from "crypto";
 
 export type AuthFormState =
   | { ok: true }
@@ -56,7 +57,7 @@ export async function loginAction(
     const { fieldErrors, formErrors } = parsed.error.flatten();
     return { ok: false, message: formErrors[0], fieldErrors };
   }
-
+  const appInstanceId = randomUUID();
   const h = await headers();
   const res = await fetch(new URL("/api/login", BACKEND), {
     method: "POST",
@@ -65,7 +66,7 @@ export async function loginAction(
       "accept-language": h.get("accept-language") ?? "",
       "user-agent": h.get("user-agent") ?? "",
     },
-    body: JSON.stringify(parsed.data),
+    body: JSON.stringify({ ...parsed.data, appInstanceId }),
     cache: "no-store",
   });
 
