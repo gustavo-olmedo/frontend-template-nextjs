@@ -2,8 +2,10 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { decodeJwt } from "jose";
 
+const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "jwt";
+
 export function middleware(request: NextRequest) {
-  const jwt = request.cookies.get("jwt")?.value;
+  const jwt = request.cookies.get(AUTH_COOKIE_NAME)?.value;
 
   if (!jwt || isTokenExpired(jwt)) {
     return redirectToLogin(request);
