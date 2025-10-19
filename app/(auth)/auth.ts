@@ -5,7 +5,7 @@ import { decodeJwt } from "jose";
 import { randomUUID } from "crypto";
 
 const BACKEND = new URL(process.env.BACKEND_URL!);
-const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "jwt";
+const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "access_token";
 
 function getCookieValueFromSetCookieHeader(
   h: string | null | undefined,
