@@ -17,7 +17,9 @@ export type AuthFormState =
   | { ok: false; message?: string; fieldErrors?: Record<string, string[]> };
 
 const BACKEND = new URL(process.env.BACKEND_URL!);
-const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "jwt";
+const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "access_token";
+const AUTH_REFRESH_COOKIE_NAME =
+  process.env.AUTH_REFRESH_COOKIE_NAME ?? "refresh_token";
 
 function getCookieValueFromSetCookieHeader(
   headerValue: string | null | undefined,
@@ -96,6 +98,24 @@ export async function loginAction(
     secure: process.env.NODE_ENV === "production",
     path: "/",
     ...(typeof maxAge === "number" ? { maxAge } : {}),
+  });
+
+  const refreshToken = getCookieValueFromSetCookieHeader(
+    res.headers.get("set-cookie"),
+    AUTH_REFRESH_COOKIE_NAME
+  );
+
+  if (!refreshToken) {
+    return { ok: false, message: "Refresh token missing in response." };
+  }
+
+  const maxAgeRefresh = getJwtMaxAgeSeconds(token);
+  c.set(AUTH_REFRESH_COOKIE_NAME, token, {
+    httpOnly: true,
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
+    path: "/",
+    ...(typeof maxAgeRefresh === "number" ? { maxAgeRefresh } : {}),
   });
 
   const data = await res.json();
