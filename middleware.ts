@@ -3,15 +3,32 @@ import type { NextRequest } from "next/server";
 import { decodeJwt } from "jose";
 
 const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "jwt";
+const AUTH_REFRESH_COOKIE_NAME = process.env.AUTH_REFRESH_COOKIE_NAME ?? "jwt";
 
 export function middleware(request: NextRequest) {
-  const jwt = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  const accessToken = request.cookies.get(AUTH_COOKIE_NAME)?.value;
+  const refreshToken = request.cookies.get(AUTH_REFRESH_COOKIE_NAME)?.value;
 
-  if (!jwt || isTokenExpired(jwt)) {
-    return redirectToLogin(request);
+  // No tokens at all -> redirect
+  if (!accessToken && !refreshToken) return redirectToLogin(request);
+
+  // Access present and still valid -> proceed
+  if (accessToken) {
+    isTokenExpired(accessToken);
+    return NextResponse.next();
   }
 
-  return NextResponse.next();
+  // Access missing or expired: we rely on refresh if present
+  if (refreshToken) {
+    const refreshExpired = isTokenExpired(refreshToken);
+    if (refreshExpired === true) return redirectToLogin(request); // clearly dead
+
+    // refresh not expired OR opaque -> allow; apiFetch will refresh on first 401/403
+    return NextResponse.next();
+  }
+
+  // No refresh -> redirect
+  return redirectToLogin(request);
 }
 
 function isTokenExpired(jwt: string): boolean {
