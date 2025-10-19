@@ -3,7 +3,7 @@
 import { cookies, headers } from "next/headers";
 
 const BASE = process.env.BACKEND_URL!;
-const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "jwt";
+const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "access_token";
 
 async function buildHeaders(init?: HeadersInit) {
   const h = new Headers(init);
