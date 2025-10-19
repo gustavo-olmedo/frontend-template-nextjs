@@ -2,8 +2,9 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { decodeJwt } from "jose";
 
-const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "jwt";
-const AUTH_REFRESH_COOKIE_NAME = process.env.AUTH_REFRESH_COOKIE_NAME ?? "jwt";
+const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "access_token";
+const AUTH_REFRESH_COOKIE_NAME =
+  process.env.AUTH_REFRESH_COOKIE_NAME ?? "refresh_token";
 
 export function middleware(request: NextRequest) {
   const accessToken = request.cookies.get(AUTH_COOKIE_NAME)?.value;
