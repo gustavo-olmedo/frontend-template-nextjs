@@ -74,7 +74,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
             httpOnly: true,
             sameSite: "lax",
             secure: process.env.NODE_ENV === "production",
-            path: "/auth/refresh",
+            path: "/api/auth/refresh",
             ...(typeof maxAge === "number" ? { maxAge } : {}),
           });
         }
