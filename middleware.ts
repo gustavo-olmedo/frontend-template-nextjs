@@ -15,16 +15,12 @@ export function middleware(request: NextRequest) {
   if (!accessToken && !refreshToken) return redirectToLogin(request);
 
   // Access present and still valid -> proceed
-  if (accessToken) {
-    isTokenExpired(accessToken);
+  if (accessToken && !isTokenExpired(accessToken)) {
     return NextResponse.next();
   }
 
   // Access missing or expired: we rely on refresh if present
-  if (refreshToken) {
-    const refreshExpired = isTokenExpired(refreshToken);
-    if (refreshExpired === true) return redirectToLogin(request); // clearly dead
-
+  if (refreshToken && !isTokenExpired(refreshToken)) {
     const url = request.nextUrl.clone();
     url.pathname = "api/auth/refresh";
     url.searchParams.set("returnTo", pathname + search);
