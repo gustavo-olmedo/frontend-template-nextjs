@@ -7,6 +7,7 @@ const AUTH_REFRESH_COOKIE_NAME =
   process.env.AUTH_REFRESH_COOKIE_NAME ?? "refresh_token";
 
 export function middleware(request: NextRequest) {
+  const { pathname, search } = request.nextUrl;
   const accessToken = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   const refreshToken = request.cookies.get(AUTH_REFRESH_COOKIE_NAME)?.value;
 
@@ -24,8 +25,10 @@ export function middleware(request: NextRequest) {
     const refreshExpired = isTokenExpired(refreshToken);
     if (refreshExpired === true) return redirectToLogin(request); // clearly dead
 
-    // refresh not expired OR opaque -> allow; apiFetch will refresh on first 401/403
-    return NextResponse.next();
+    const url = request.nextUrl.clone();
+    url.pathname = "api/auth/refresh";
+    url.searchParams.set("returnTo", pathname + search);
+    return NextResponse.redirect(url);
   }
 
   // No refresh -> redirect
@@ -52,10 +55,10 @@ function redirectToLogin(request: NextRequest) {
 // Optimized images (/_next/image)
 // The favicon (/favicon.ico)
 // Public auth pages (/, /login, /register, /set-password, /forgot-password)
-// Auth-related API routes (/api/auth, /api/register and /api/login)
+// Auth-related API routes (/api/auth, /api/auth/refresh, /api/register and /api/login)
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|login|register|set-password|forgot-password|api/auth|api/login|api/register|$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|login|register|set-password|forgot-password|api/auth|api/auth/refresh|api/login|api/register|$).*)",
   ],
 };
