@@ -1,14 +1,14 @@
-import NextAuth from "next-auth";
+import "next-auth";
 
 declare module "next-auth" {
   interface Session {
     user: {
-      uuid: string;
+      id: string;
       email: string;
       firstName: string;
       lastName: string;
       role: {
-        uuid: string;
+        id: string;
       };
     };
   }

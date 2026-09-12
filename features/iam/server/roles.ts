@@ -20,8 +20,8 @@ export async function getRoles() {
   return roles as Role[];
 }
 
-export async function getRoleByUUID(uuid: string) {
-  const res = await apiFetch(`/api/roles/${uuid}`);
+export async function getRoleById(id: string) {
+  const res = await apiFetch(`/api/roles/${id}`);
 
   if (res.status === 401) redirect("/login");
   if (!res.ok) {
@@ -35,8 +35,8 @@ export async function getRoleByUUID(uuid: string) {
 
 export type RoleFieldErrors = Partial<{
   name: string[];
-  permissionUUIDs: string[];
-  uuid: string[];
+  permissionIds: string[];
+  id: string[];
 }>;
 
 export type RoleFormState =
@@ -44,10 +44,10 @@ export type RoleFormState =
   | { ok: false; message?: string; fieldErrors?: RoleFieldErrors };
 
 export async function deleteRoleAction(
-  uuid: string,
+  id: string,
   returnTo = "/settings/roles"
 ) {
-  const res = await apiFetch(`/api/roles/${uuid}`, { method: "DELETE" });
+  const res = await apiFetch(`/api/roles/${id}`, { method: "DELETE" });
 
   if (!res.ok) {
     setFlash({ type: "error", message: "Error deleting role." });
@@ -64,7 +64,7 @@ export async function createRoleAction(
 ): Promise<RoleFormState> {
   const data = {
     name: String(formData.get("name") ?? ""),
-    permissionUUIDs: formData.getAll("permissionUUIDs").map(String),
+    permissionIds: formData.getAll("permissionIds").map(String),
   };
 
   const parsed = createRoleSchema.safeParse(data);
@@ -93,9 +93,9 @@ export async function updateRoleAction(
   formData: FormData
 ): Promise<RoleFormState> {
   const data = {
-    uuid: String(formData.get("uuid") ?? ""),
+    id: String(formData.get("id") ?? ""),
     name: String(formData.get("name") ?? ""),
-    permissionUUIDs: formData.getAll("permissionUUIDs").map(String),
+    permissionIds: formData.getAll("permissionIds").map(String),
   };
 
   const parsed = updateRoleSchema.safeParse(data);
@@ -104,9 +104,9 @@ export async function updateRoleAction(
     return { ok: false, message: formErrors[0], fieldErrors };
   }
 
-  const { uuid, ...payload } = parsed.data;
+  const { id, ...payload } = parsed.data;
 
-  const res = await apiFetch(`/api/roles/${uuid}`, {
+  const res = await apiFetch(`/api/roles/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(payload),

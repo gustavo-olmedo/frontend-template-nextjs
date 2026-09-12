@@ -20,7 +20,7 @@ export function UsersTable({ data, meta }: { data: User[]; meta: Meta }) {
   const sp = useSearchParams();
   const [optimistic, setOptimistic] = useOptimistic(
     data,
-    (state, uuid: string) => state.filter((u) => u.uuid !== uuid)
+    (state, id: string) => state.filter((u) => u.id !== id)
   );
   const [pending, start] = useTransition();
 
@@ -59,7 +59,7 @@ export function UsersTable({ data, meta }: { data: User[]; meta: Meta }) {
               variant="outline"
               size="sm"
               onClick={() =>
-                router.push(`/settings/users/update?uuid=${user.uuid}`)
+                router.push(`/settings/users/update?id=${user.id}`)
               }
             >
               <Edit className="w-4 h-4" />
@@ -71,8 +71,8 @@ export function UsersTable({ data, meta }: { data: User[]; meta: Meta }) {
               description={`This will permanently delete ${user.email}.`}
               onConfirm={() =>
                 start(async () => {
-                  setOptimistic(user.uuid);
-                  await deleteUserAction(user.uuid);
+                  setOptimistic(user.id);
+                  await deleteUserAction(user.id);
                 })
               }
               trigger={

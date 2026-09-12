@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 
 import { peekFlash } from "@/lib/flash";
 import { getRoles } from "@/features/iam";
-import { getUserByUUID, updateUserAction } from "@/features/users";
+import { getUserById, updateUserAction } from "@/features/users";
 
 import { UserForm } from "@/features/users/components/user-form";
 import { FlashToaster } from "@/components/ui/flash-taster";
@@ -17,12 +17,12 @@ import {
 export default async function UpdateUserPage({
   searchParams,
 }: {
-  searchParams: { uuid?: string };
+  searchParams: Promise<{ id?: string }>;
 }) {
-  const uuid = searchParams.uuid;
-  if (!uuid) notFound();
+  const { id } = await searchParams;
+  if (!id) notFound();
 
-  const [roles, user] = await Promise.all([getRoles(), getUserByUUID(uuid)]);
+  const [roles, user] = await Promise.all([getRoles(), getUserById(id)]);
   const flash = await peekFlash();
 
   return (

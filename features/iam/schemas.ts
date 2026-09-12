@@ -2,11 +2,11 @@ import { z } from "zod";
 
 export const createRoleSchema = z.object({
   name: z.string().trim().min(1, "Role name is required"),
-  permissionUUIDs: z.array(z.string()).min(1, "Select at least one permission"),
+  permissionIds: z.array(z.string()).min(1, "Select at least one permission"),
 });
 
 export const updateRoleSchema = createRoleSchema.extend({
-  uuid: z.string().uuid("Invalid role id"),
+  id: z.string().uuid("Invalid role id"),
 });
 
 export const loginSchema = z.object({

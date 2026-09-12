@@ -24,8 +24,8 @@ export async function listUsers(params: { search?: string; page?: number }) {
   return { data, meta };
 }
 
-export async function getUserByUUID(uuid: string) {
-  const res = await apiFetch(`/api/users/${uuid}`);
+export async function getUserById(id: string) {
+  const res = await apiFetch(`/api/users/${id}`);
 
   if (res.status === 401) redirect("/login");
   if (!res.ok) {
@@ -37,12 +37,13 @@ export async function getUserByUUID(uuid: string) {
   return user as User;
 }
 
-export async function deleteUserAction(uuid: string) {
-  const res = await apiFetch(`/api/users/${uuid}`, { method: "DELETE" });
+export async function deleteUserAction(id: string) {
+  const res = await apiFetch(`/api/users/${id}`, { method: "DELETE" });
 
   if (res.status === 401) redirect("/login");
   if (!res.ok) {
     setFlash({ type: "error", message: "Error deleting user." });
+    return;
   }
 
   setFlash({ type: "success", message: "User deleted successfully!" });
@@ -83,8 +84,8 @@ export async function updateUserAction(
     return { ok: false, message: formErrors[0], fieldErrors };
   }
 
-  const { uuid, ...rest } = parsed.data;
-  const res = await apiFetch(`/api/users/${uuid}`, {
+  const { id, ...rest } = parsed.data;
+  const res = await apiFetch(`/api/users/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(rest),

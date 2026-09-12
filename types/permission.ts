@@ -1,4 +1,4 @@
 export interface Permission {
-  uuid: string;
+  id: string;
   name: string;
 }

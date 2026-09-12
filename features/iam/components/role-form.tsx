@@ -61,24 +61,24 @@ export function RoleForm({
   const formError = state.ok ? "" : state.message;
 
   const [selectedPermissions, setSelectedPermissions] = useState<string[]>(
-    role?.permissions?.map((p) => p.uuid) ?? []
+    role?.permissions?.map((p) => p.id) ?? []
   );
 
-  const handlePermissionChange = (permissionUuid: string, checked: boolean) => {
+  const handlePermissionChange = (permissionId: string, checked: boolean) => {
     setSelectedPermissions((prev) =>
       checked
-        ? [...prev, permissionUuid]
-        : prev.filter((id) => id !== permissionUuid)
+        ? [...prev, permissionId]
+        : prev.filter((id) => id !== permissionId)
     );
   };
 
-  const isCreate = !role?.uuid;
+  const isCreate = !role?.id;
 
   return (
     <Form action={formAction} noValidate className="space-y-6">
-      {/* If editing, include uuid for update actions */}
-      {role?.uuid ? (
-        <input type="hidden" name="uuid" value={role.uuid} />
+      {/* If editing, include the id for the update action. */}
+      {role?.id ? (
+        <input type="hidden" name="id" value={role.id} />
       ) : null}
       <ErrorBanner formError={formError} />
       <Card>
@@ -134,7 +134,7 @@ export function RoleForm({
                       variant="outline"
                       size="sm"
                       onClick={() =>
-                        setSelectedPermissions(permissions.map((p) => p.uuid))
+                        setSelectedPermissions(permissions.map((p) => p.id))
                       }
                     >
                       Select All
@@ -155,22 +155,22 @@ export function RoleForm({
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                   {permissions.map((permission) => {
                     const isChecked = selectedPermissions.includes(
-                      permission.uuid
+                      permission.id
                     );
                     return (
                       <div
-                        key={permission.uuid}
+                        key={permission.id}
                         className="flex items-center space-x-2"
                       >
                         <Checkbox
-                          id={permission.uuid}
+                          id={permission.id}
                           checked={isChecked}
                           onCheckedChange={(checked) =>
-                            handlePermissionChange(permission.uuid, !!checked)
+                            handlePermissionChange(permission.id, !!checked)
                           }
                         />
                         <Label
-                          htmlFor={permission.uuid}
+                          htmlFor={permission.id}
                           className="text-sm font-normal cursor-pointer"
                         >
                           {permission.name}
@@ -180,15 +180,15 @@ export function RoleForm({
                   })}
                 </div>
               </div>
-              <FirstError id="permissions-error" errors={fe.permissionUUIDs} />
+              <FirstError id="permissions-error" errors={fe.permissionIds} />
             </>
           )}
         </CardContent>
       </Card>
 
       <div className="sr-only" aria-hidden>
-        {selectedPermissions.map((uuid) => (
-          <input key={uuid} type="hidden" name="permissionUUIDs" value={uuid} />
+        {selectedPermissions.map((id) => (
+          <input key={id} type="hidden" name="permissionIds" value={id} />
         ))}
       </div>
 

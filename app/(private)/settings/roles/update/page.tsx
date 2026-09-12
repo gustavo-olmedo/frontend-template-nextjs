@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import { peekFlash } from "@/lib/flash";
 import {
   getPermissions,
-  getRoleByUUID,
+  getRoleById,
   updateRoleAction,
 } from "@/features/iam";
 
@@ -16,15 +16,15 @@ import { RoleForm } from "@/features/iam/components/role-form";
 export default async function UpdateRolePage({
   searchParams,
 }: {
-  searchParams: { uuid?: string };
+  searchParams: Promise<{ id?: string }>;
 }) {
-  const uuid = searchParams.uuid;
-  if (!uuid) notFound();
+  const { id } = await searchParams;
+  if (!id) notFound();
 
   const [permissions, flash, role] = await Promise.all([
     getPermissions(),
     peekFlash(),
-    getRoleByUUID(uuid),
+    getRoleById(id),
   ]);
 
   return (

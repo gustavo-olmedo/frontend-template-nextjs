@@ -24,7 +24,7 @@ export function RolesList({ roles = [] }: { roles?: Role[] }) {
   const pathname = usePathname();
   const [optimistic, setOptimistic] = useOptimistic(
     roles,
-    (state, uuid: string) => state.filter((r) => r.uuid !== uuid)
+    (state, id: string) => state.filter((r) => r.id !== id)
   );
   const [pending, start] = useTransition();
 
@@ -89,7 +89,7 @@ export function RolesList({ roles = [] }: { roles?: Role[] }) {
               </TableHeader>
               <TableBody>
                 {optimistic.map((role) => (
-                  <TableRow key={role.uuid}>
+                  <TableRow key={role.id}>
                     <TableCell className="font-medium capitalize">
                       {role.name}
                     </TableCell>
@@ -98,7 +98,7 @@ export function RolesList({ roles = [] }: { roles?: Role[] }) {
                         <div className="flex flex-wrap gap-1">
                           {role.permissions.slice(0, 3).map((permission) => (
                             <Badge
-                              key={permission.uuid}
+                              key={permission.id}
                               variant="secondary"
                               className="text-xs"
                             >
@@ -122,7 +122,7 @@ export function RolesList({ roles = [] }: { roles?: Role[] }) {
                     </TableCell>
                     <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
-                        <Link href={`/settings/roles/update?uuid=${role.uuid}`}>
+                        <Link href={`/settings/roles/update?id=${role.id}`}>
                           <Button
                             variant="outline"
                             size="sm"
@@ -137,8 +137,8 @@ export function RolesList({ roles = [] }: { roles?: Role[] }) {
                           description={`Are you sure you want to delete the role "${role.name}"?`}
                           onConfirm={() =>
                             start(async () => {
-                              setOptimistic(role.uuid);
-                              await deleteRoleAction(role.uuid, pathname);
+                              setOptimistic(role.id);
+                              await deleteRoleAction(role.id, pathname);
                             })
                           }
                           trigger={

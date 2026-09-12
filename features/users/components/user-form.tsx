@@ -31,8 +31,8 @@ export type FieldErrors = Partial<{
   email: string[];
   password: string[];
   passwordConfirm: string[];
-  roleUUID: string[];
-  uuid: string[];
+  roleId: string[];
+  id: string[];
 }>;
 
 export type UserFormState =
@@ -88,9 +88,9 @@ export function UserForm({
 
   return (
     <Form action={formAction} noValidate className="space-y-6">
-      {/* Keep update uuid for server action parity */}
-      {user?.uuid ? (
-        <input type="hidden" name="uuid" value={user.uuid} />
+      {/* Keep the id available to the update server action. */}
+      {user?.id ? (
+        <input type="hidden" name="id" value={user.id} />
       ) : null}
 
       <ErrorBanner formError={formError} />
@@ -239,7 +239,7 @@ export function UserForm({
       )}
 
       {/* Card: Role */}
-      {(isCreate || user?.role?.uuid) && (
+      {(isCreate || user?.role?.id) && (
         <Card>
           <CardHeader>
             <CardTitle>Role</CardTitle>
@@ -250,14 +250,14 @@ export function UserForm({
           <CardContent className="space-y-4">
             <PendingFieldset>
               <div className="space-y-2">
-                <Label htmlFor="roleUUID">Role</Label>
+                <Label htmlFor="roleId">Role</Label>
                 <Select
-                  name="roleUUID"
-                  defaultValue={user?.role?.uuid}
+                  name="roleId"
+                  defaultValue={user?.role?.id}
                   required
                 >
                   <SelectTrigger
-                    id="roleUUID"
+                    id="roleId"
                     aria-label="Role"
                     className="capitalize w-full cursor-pointer bg-muted"
                   >
@@ -266,8 +266,8 @@ export function UserForm({
                   <SelectContent className="w-[--radix-select-trigger-width]">
                     {roles?.map((role) => (
                       <SelectItem
-                        key={role.uuid}
-                        value={role.uuid}
+                        key={role.id}
+                        value={role.id}
                         className="capitalize"
                       >
                         {role.name}
@@ -275,7 +275,7 @@ export function UserForm({
                     ))}
                   </SelectContent>
                 </Select>
-                <FirstError id="roleUUID-error" errors={fe.roleUUID} />
+                <FirstError id="roleId-error" errors={fe.roleId} />
               </div>
             </PendingFieldset>
 

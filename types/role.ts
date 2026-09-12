@@ -1,7 +1,7 @@
 import { Permission } from "@/types/permission";
 
 export interface Role {
-  uuid: string;
+  id: string;
   name: string;
   permissions?: Permission[];
 }
