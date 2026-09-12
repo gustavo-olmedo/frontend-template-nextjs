@@ -109,13 +109,13 @@ export async function loginAction(
     return { ok: false, message: "Refresh token missing in response." };
   }
 
-  const maxAgeRefresh = getJwtMaxAgeSeconds(token);
-  c.set(AUTH_REFRESH_COOKIE_NAME, token, {
+  const maxAgeRefresh = getJwtMaxAgeSeconds(refreshToken);
+  c.set(AUTH_REFRESH_COOKIE_NAME, refreshToken, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    path: "/api/auth/refresh",
-    ...(typeof maxAgeRefresh === "number" ? { maxAgeRefresh } : {}),
+    path: "/",
+    ...(typeof maxAgeRefresh === "number" ? { maxAge: maxAgeRefresh } : {}),
   });
 
   const data = await res.json();
@@ -168,23 +168,31 @@ export async function registerAction(
 }
 
 export async function logoutAction(): Promise<void> {
+  const c = await cookies();
+  const refreshToken = c.get(AUTH_REFRESH_COOKIE_NAME)?.value;
   const h = await headers();
   const res = await fetch(new URL("/api/logout", BACKEND), {
     method: "POST",
     headers: {
       "accept-language": h.get("accept-language") ?? "",
       "user-agent": h.get("user-agent") ?? "",
+      ...(refreshToken
+        ? { cookie: `${AUTH_REFRESH_COOKIE_NAME}=${refreshToken}` }
+        : {}),
     },
     cache: "no-store",
   });
 
+  c.delete(AUTH_COOKIE_NAME);
+  c.delete(AUTH_REFRESH_COOKIE_NAME);
+
   if (!res.ok) {
-    setFlash({ type: "error", message: "Failed to logout account" });
-    return;
+    setFlash({
+      type: "error",
+      message: "Signed out locally, but the server session could not be revoked.",
+    });
   }
 
-  const c = await cookies();
-  c.delete(AUTH_COOKIE_NAME);
   redirect("/");
 }
 

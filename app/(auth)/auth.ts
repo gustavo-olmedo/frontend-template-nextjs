@@ -6,6 +6,8 @@ import { randomUUID } from "crypto";
 
 const BACKEND = new URL(process.env.BACKEND_URL!);
 const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "access_token";
+const AUTH_REFRESH_COOKIE_NAME =
+  process.env.AUTH_REFRESH_COOKIE_NAME ?? "refresh_token";
 
 function getCookieValueFromSetCookieHeader(
   h: string | null | undefined,
@@ -54,7 +56,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         const res = await fetch(new URL("api/sso/google", BACKEND), {
           method: "POST",
           headers: { "content-type": "application/json" },
-          body: JSON.stringify({ idToken: account.id_token, appInstanceId }),
+          body: JSON.stringify({
+            idToken: account.id_token,
+            appInstanceId,
+            platform: "web",
+          }),
           cache: "no-store",
         });
         if (!res.ok) {
@@ -63,21 +69,42 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         }
 
         const setCookie = res.headers.get("set-cookie");
-        const backendJwt = getCookieValueFromSetCookieHeader(
+        const accessToken = getCookieValueFromSetCookieHeader(
           setCookie,
           AUTH_COOKIE_NAME
         );
-        if (backendJwt) {
-          const c = await cookies();
-          const maxAge = getJwtMaxAgeSeconds(backendJwt);
-          c.set(AUTH_COOKIE_NAME, backendJwt, {
-            httpOnly: true,
-            sameSite: "lax",
-            secure: process.env.NODE_ENV === "production",
-            path: "/api/auth/refresh",
-            ...(typeof maxAge === "number" ? { maxAge } : {}),
-          });
+        const refreshToken = getCookieValueFromSetCookieHeader(
+          setCookie,
+          AUTH_REFRESH_COOKIE_NAME
+        );
+        if (!accessToken || !refreshToken) {
+          console.error("SSO exchange did not return both auth cookies");
+          return "/login?error=sso_exchange_failed";
         }
+
+        const c = await cookies();
+        const secure = process.env.NODE_ENV === "production";
+        const accessMaxAge = getJwtMaxAgeSeconds(accessToken);
+        c.set(AUTH_COOKIE_NAME, accessToken, {
+          httpOnly: true,
+          sameSite: "lax",
+          secure,
+          path: "/",
+          ...(typeof accessMaxAge === "number"
+            ? { maxAge: accessMaxAge }
+            : {}),
+        });
+
+        const refreshMaxAge = getJwtMaxAgeSeconds(refreshToken);
+        c.set(AUTH_REFRESH_COOKIE_NAME, refreshToken, {
+          httpOnly: true,
+          sameSite: "lax",
+          secure,
+          path: "/",
+          ...(typeof refreshMaxAge === "number"
+            ? { maxAge: refreshMaxAge }
+            : {}),
+        });
       }
       return true;
     },

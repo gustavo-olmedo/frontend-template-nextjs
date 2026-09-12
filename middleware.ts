@@ -22,7 +22,7 @@ export function middleware(request: NextRequest) {
   // Access missing or expired: we rely on refresh if present
   if (refreshToken && !isTokenExpired(refreshToken)) {
     const url = request.nextUrl.clone();
-    url.pathname = "api/auth/refresh";
+    url.pathname = "/api/auth/refresh";
     url.searchParams.set("returnTo", pathname + search);
     return NextResponse.redirect(url);
   }

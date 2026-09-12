@@ -4,8 +4,9 @@ import { cookies, headers } from "next/headers";
 import { decodeJwt } from "jose";
 
 const BASE = process.env.BACKEND_URL!;
-const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "jwt";
-const REFRESH_COOKIE_NAME = process.env.REFRESH_COOKIE_NAME ?? "rt";
+const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "access_token";
+const REFRESH_COOKIE_NAME =
+  process.env.AUTH_REFRESH_COOKIE_NAME ?? "refresh_token";
 
 function getCookieValueFromSetCookieHeader(
   headerValue: string | null | undefined,
@@ -98,10 +99,10 @@ export async function refreshTokensOnce(): Promise<boolean> {
   if (newRefresh) {
     c.set(REFRESH_COOKIE_NAME, newRefresh, {
       httpOnly: true,
-      sameSite: "strict",
+      sameSite: "lax",
       secure: process.env.NODE_ENV === "production",
-      path: "/api/auth/refresh",
-      maxAge: getJwtMaxAgeSeconds(newRefresh) ?? 60 * 60 * 24 * 90,
+      path: "/",
+      maxAge: getJwtMaxAgeSeconds(newRefresh) ?? 60 * 60 * 24 * 30,
     });
   }
   return true;
