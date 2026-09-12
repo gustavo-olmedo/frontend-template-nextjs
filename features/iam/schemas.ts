@@ -11,7 +11,7 @@ export const updateRoleSchema = createRoleSchema.extend({
 
 export const loginSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(5),
+  password: z.string().min(1),
 });
 
 export const registerSchema = z
@@ -19,8 +19,8 @@ export const registerSchema = z
     firstName: z.string().min(1),
     lastName: z.string().min(1),
     email: z.string().email(),
-    password: z.string().min(5),
-    passwordConfirm: z.string().min(5),
+    password: z.string().min(8),
+    passwordConfirm: z.string().min(8),
   })
   .refine((d) => d.password === d.passwordConfirm, {
     message: "Passwords do not match",

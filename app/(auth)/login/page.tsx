@@ -13,6 +13,7 @@ import {
   CardFooter,
 } from "@/components/ui/card";
 import { FlashToaster } from "@/components/ui/flash-taster";
+import { safeInternalPath } from "@/lib/safe-redirect";
 
 type AuthFormState =
   | { ok: true }
@@ -24,7 +25,7 @@ export default async function LoginPage({
   searchParams: Promise<{ redirect?: string }>;
 }) {
   const sp = await searchParams;
-  const redirectTo = sp.redirect ?? "/home";
+  const redirectTo = safeInternalPath(sp.redirect);
   const flash = await peekFlash();
 
   const action = async (prev: AuthFormState, fd: FormData) => {

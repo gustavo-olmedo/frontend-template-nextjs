@@ -1,11 +1,20 @@
 "use server";
 
 import { cookies, headers } from "next/headers";
-import { decodeJwt } from "jose";
 import { redirect } from "next/navigation";
 import { randomUUID } from "crypto";
 
 import { setFlash, setFlashWithCookie } from "@/lib/flash";
+import { backendFetch } from "@/lib/backend-fetch";
+import {
+  APP_INSTANCE_COOKIE_NAME,
+  REFRESH_COOKIE_NAME,
+  clearAuthCookies,
+  getAuthTokens,
+  persistAppInstanceId,
+  setAuthCookies,
+} from "@/lib/auth-cookies";
+import { safeInternalPath } from "@/lib/safe-redirect";
 import {
   forgotPasswordSchema,
   loginSchema,
@@ -17,37 +26,6 @@ export type AuthFormState =
   | { ok: false; message?: string; fieldErrors?: Record<string, string[]> };
 
 const BACKEND = new URL(process.env.BACKEND_URL!);
-const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "access_token";
-const AUTH_REFRESH_COOKIE_NAME =
-  process.env.AUTH_REFRESH_COOKIE_NAME ?? "refresh_token";
-
-function getCookieValueFromSetCookieHeader(
-  headerValue: string | null | undefined,
-  cookieName: string
-): string | undefined {
-  if (!headerValue) return;
-  // split multiple Set-Cookie entries if present
-  const parts = headerValue.split(/,(?=[^;=]+=[^;]+)/g);
-  const re = new RegExp(`(?:^|\\s)${cookieName}=([^;]+)`, "i");
-  for (const p of parts) {
-    const m = p.match(re);
-    if (m?.[1]) return m[1];
-  }
-}
-
-function getJwtMaxAgeSeconds(
-  token: string,
-  skewSeconds = 30
-): number | undefined {
-  try {
-    const { exp } = decodeJwt(token) as { exp?: number };
-    if (typeof exp !== "number") return;
-    const now = Math.floor(Date.now() / 1000);
-    return Math.max(0, exp - now - skewSeconds);
-  } catch {
-    return;
-  }
-}
 
 export async function loginAction(
   _prev: AuthFormState,
@@ -59,9 +37,11 @@ export async function loginAction(
     const { fieldErrors, formErrors } = parsed.error.flatten();
     return { ok: false, message: formErrors[0], fieldErrors };
   }
-  const appInstanceId = randomUUID();
+  const c = await cookies();
+  const appInstanceId =
+    c.get(APP_INSTANCE_COOKIE_NAME)?.value ?? randomUUID();
   const h = await headers();
-  const res = await fetch(new URL("/api/login", BACKEND), {
+  const res = await backendFetch(new URL("/api/login", BACKEND), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -73,61 +53,28 @@ export async function loginAction(
   });
 
   if (!res.ok) {
-    const msg =
-      res.status === 404
-        ? "User not found"
-        : res.status === 400
-        ? "Invalid credentials"
-        : "Login failed";
+    const msg = res.status === 400 ? "Invalid credentials" : "Login failed";
     return { ok: false, message: msg };
   }
 
-  const token = getCookieValueFromSetCookieHeader(
-    res.headers.get("set-cookie"),
-    AUTH_COOKIE_NAME
-  );
-  if (!token) {
-    return { ok: false, message: "Auth token missing in response." };
+  const { accessToken, refreshToken } = getAuthTokens(res.headers);
+  if (!accessToken || !refreshToken) {
+    return { ok: false, message: "Authentication cookies are missing." };
   }
 
-  const maxAge = getJwtMaxAgeSeconds(token);
-  const c = await cookies();
-  c.set(AUTH_COOKIE_NAME, token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    ...(typeof maxAge === "number" ? { maxAge } : {}),
-  });
-
-  const refreshToken = getCookieValueFromSetCookieHeader(
-    res.headers.get("set-cookie"),
-    AUTH_REFRESH_COOKIE_NAME
-  );
-
-  if (!refreshToken) {
-    return { ok: false, message: "Refresh token missing in response." };
-  }
-
-  const maxAgeRefresh = getJwtMaxAgeSeconds(refreshToken);
-  c.set(AUTH_REFRESH_COOKIE_NAME, refreshToken, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    ...(typeof maxAgeRefresh === "number" ? { maxAge: maxAgeRefresh } : {}),
-  });
+  setAuthCookies(c, { accessToken, refreshToken });
+  persistAppInstanceId(c, appInstanceId);
 
   const data = await res.json();
   const displayName = data?.user?.firstName ?? data?.user?.email;
 
-  setFlash({
+  await setFlash({
     type: "success",
     message: displayName
       ? `Welcome back, ${displayName}!`
       : "Signed in successfully.",
   });
-  redirect(redirectTo);
+  redirect(safeInternalPath(redirectTo));
 }
 
 export async function registerAction(
@@ -141,7 +88,7 @@ export async function registerAction(
   }
 
   const h = await headers();
-  const res = await fetch(new URL("/api/register", BACKEND), {
+  const res = await backendFetch(new URL("/api/register", BACKEND), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -160,7 +107,7 @@ export async function registerAction(
   }
 
   const cookie = await cookies();
-  setFlashWithCookie(cookie, {
+  await setFlashWithCookie(cookie, {
     type: "success",
     message: "Account created! Please sign in.",
   });
@@ -169,25 +116,24 @@ export async function registerAction(
 
 export async function logoutAction(): Promise<void> {
   const c = await cookies();
-  const refreshToken = c.get(AUTH_REFRESH_COOKIE_NAME)?.value;
+  const refreshToken = c.get(REFRESH_COOKIE_NAME)?.value;
   const h = await headers();
-  const res = await fetch(new URL("/api/logout", BACKEND), {
+  const res = await backendFetch(new URL("/api/logout", BACKEND), {
     method: "POST",
     headers: {
       "accept-language": h.get("accept-language") ?? "",
       "user-agent": h.get("user-agent") ?? "",
       ...(refreshToken
-        ? { cookie: `${AUTH_REFRESH_COOKIE_NAME}=${refreshToken}` }
+        ? { cookie: `${REFRESH_COOKIE_NAME}=${refreshToken}` }
         : {}),
     },
     cache: "no-store",
   });
 
-  c.delete(AUTH_COOKIE_NAME);
-  c.delete(AUTH_REFRESH_COOKIE_NAME);
+  clearAuthCookies(c);
 
   if (!res.ok) {
-    setFlash({
+    await setFlash({
       type: "error",
       message: "Signed out locally, but the server session could not be revoked.",
     });
@@ -214,7 +160,7 @@ export async function setPasswordAction(
     return { ok: false, message: "Password must be at least 8 characters." };
 
   const h = await headers();
-  const res = await fetch(new URL("/api/set-password", BACKEND), {
+  const res = await backendFetch(new URL("/api/set-password", BACKEND), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -237,7 +183,7 @@ export async function setPasswordAction(
 
   const cookie = await cookies();
   const operationMsg = type === "invite" ? "created" : "updated";
-  setFlashWithCookie(cookie, {
+  await setFlashWithCookie(cookie, {
     type: "success",
     message: `Password ${operationMsg}. Please sign in.`,
   });
@@ -255,7 +201,7 @@ export async function forgotPasswordAction(
   }
 
   const h = await headers();
-  const res = await fetch(new URL("/api/forgot-password", BACKEND), {
+  const res = await backendFetch(new URL("/api/forgot-password", BACKEND), {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -273,7 +219,7 @@ export async function forgotPasswordAction(
   }
 
   const cookieStore = await cookies();
-  setFlashWithCookie(cookieStore, {
+  await setFlashWithCookie(cookieStore, {
     type: "success",
     message: "If that email exists, we've sent a link to reset your password.",
   });

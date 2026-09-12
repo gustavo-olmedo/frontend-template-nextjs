@@ -5,9 +5,18 @@ import { decodeJwt } from "jose";
 const AUTH_COOKIE_NAME = process.env.AUTH_COOKIE_NAME ?? "access_token";
 const AUTH_REFRESH_COOKIE_NAME =
   process.env.AUTH_REFRESH_COOKIE_NAME ?? "refresh_token";
+const PUBLIC_ROUTES = new Set([
+  "/",
+  "/login",
+  "/register",
+  "/set-password",
+  "/forgot-password",
+]);
 
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
+  if (PUBLIC_ROUTES.has(pathname)) return NextResponse.next();
+
   const accessToken = request.cookies.get(AUTH_COOKIE_NAME)?.value;
   const refreshToken = request.cookies.get(AUTH_REFRESH_COOKIE_NAME)?.value;
 
@@ -32,13 +41,18 @@ export function middleware(request: NextRequest) {
 }
 
 function isTokenExpired(jwt: string): boolean {
-  const payload = decodeJwt(jwt);
-  return payload.exp !== undefined && Date.now() >= payload.exp * 1000;
+  try {
+    const payload = decodeJwt(jwt);
+    return typeof payload.exp !== "number" || Date.now() >= payload.exp * 1000;
+  } catch {
+    return true;
+  }
 }
 
 function redirectToLogin(request: NextRequest) {
   const url = request.nextUrl.clone();
   url.pathname = "/login";
+  url.search = "";
   url.searchParams.set(
     "redirect",
     request.nextUrl.pathname + request.nextUrl.search
@@ -55,6 +69,6 @@ function redirectToLogin(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!_next/static|_next/image|favicon.ico|login|register|set-password|forgot-password|api/auth|api/auth/refresh|api/login|api/register|$).*)",
+    "/((?!api/auth|_next/static|_next/image|favicon.ico|.*\\..*).*)",
   ],
 };
