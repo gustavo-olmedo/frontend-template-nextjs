@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AlertTriangle, Edit, Trash2, Users } from "lucide-react";
 
-import { deleteRoleAction } from "@/features/iam";
+import { deleteRoleAction } from "@/features/iam/server/roles";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +20,13 @@ import {
 import { RemoveDialog } from "@/components/common/remove-dialog";
 import { Role } from "@/types/role";
 
-export function RolesList({ roles = [] }: { roles?: Role[] }) {
+export function RolesList({
+  roles = [],
+  canEdit = false,
+}: {
+  roles?: Role[];
+  canEdit?: boolean;
+}) {
   const pathname = usePathname();
   const [optimistic, setOptimistic] = useOptimistic(
     roles,
@@ -84,7 +90,9 @@ export function RolesList({ roles = [] }: { roles?: Role[] }) {
                   <TableHead>Name</TableHead>
                   <TableHead>Permissions</TableHead>
                   <TableHead>Created</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
+                  {canEdit && (
+                    <TableHead className="text-right">Actions</TableHead>
+                  )}
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -120,7 +128,7 @@ export function RolesList({ roles = [] }: { roles?: Role[] }) {
                     <TableCell className="text-muted-foreground">
                       <span className="text-sm">Recently</span>
                     </TableCell>
-                    <TableCell className="text-right">
+                    {canEdit && <TableCell className="text-right">
                       <div className="flex items-center justify-end gap-2">
                         <Link href={`/settings/roles/update?id=${role.id}`}>
                           <Button
@@ -184,7 +192,7 @@ export function RolesList({ roles = [] }: { roles?: Role[] }) {
                           }
                         />
                       </div>
-                    </TableCell>
+                    </TableCell>}
                   </TableRow>
                 ))}
               </TableBody>

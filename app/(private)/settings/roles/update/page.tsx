@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { peekFlash } from "@/lib/flash";
 import {
@@ -12,6 +12,8 @@ import {
 import { Button } from "@/components/ui/button";
 import { FlashToaster } from "@/components/ui/flash-taster";
 import { RoleForm } from "@/features/iam/components/role-form";
+import { fetchCurrentUser } from "@/features/users/server/profile";
+import { canEdit } from "@/features/iam/server/rbac";
 
 export default async function UpdateRolePage({
   searchParams,
@@ -20,6 +22,8 @@ export default async function UpdateRolePage({
 }) {
   const { id } = await searchParams;
   if (!id) notFound();
+  const currentUser = await fetchCurrentUser();
+  if (!canEdit(currentUser, "roles")) redirect("/home?error=forbidden");
 
   const [permissions, flash, role] = await Promise.all([
     getPermissions(),

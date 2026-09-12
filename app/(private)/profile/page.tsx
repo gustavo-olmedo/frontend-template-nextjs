@@ -52,7 +52,7 @@ export default async function ProfilePage() {
                   "use server";
                   return updateProfileAvatarAction(prev, fd);
                 }}
-                currentUrl={user?.avatarUrl}
+                currentUrl={user?.avatarUrl ?? undefined}
               />
             </CardContent>
           </Card>

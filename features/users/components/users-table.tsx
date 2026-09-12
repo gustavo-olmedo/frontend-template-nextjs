@@ -10,11 +10,19 @@ import { RemoveDialog } from "@/components/common/remove-dialog";
 import { Button } from "@/components/ui/button";
 
 import { User } from "@/types/user";
-import { deleteUserAction } from "@/features/users";
+import { deleteUserAction } from "@/features/users/server/users";
 
 type Meta = { total: number; page: number; lastPage: number };
 
-export function UsersTable({ data, meta }: { data: User[]; meta: Meta }) {
+export function UsersTable({
+  data,
+  meta,
+  canEdit = false,
+}: {
+  data: User[];
+  meta: Meta;
+  canEdit?: boolean;
+}) {
   const router = useRouter();
   const pathname = usePathname();
   const sp = useSearchParams();
@@ -49,8 +57,12 @@ export function UsersTable({ data, meta }: { data: User[]; meta: Meta }) {
     },
     {
       id: "actions",
-      header: () => <div className="ml-auto w-28 sm:w-36 md:w-44 lg:w-52" />,
+      header: () =>
+        canEdit ? (
+          <div className="ml-auto w-28 sm:w-36 md:w-44 lg:w-52" />
+        ) : null,
       cell: ({ row }) => {
+        if (!canEdit) return null;
         const user = row.original as User;
         return (
           <div className="flex items-center justify-end gap-2 ml-auto  w-28 sm:w-36 md:w-44 lg:w-52 shrink-0 whitespace-nowrap">

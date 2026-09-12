@@ -1,8 +1,10 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 
 import { peekFlash } from "@/lib/flash";
 import { getRoles } from "@/features/iam";
 import { getUserById, updateUserAction } from "@/features/users";
+import { fetchCurrentUser } from "@/features/users/server/profile";
+import { canEdit } from "@/features/iam/server/rbac";
 
 import { UserForm } from "@/features/users/components/user-form";
 import { FlashToaster } from "@/components/ui/flash-taster";
@@ -21,6 +23,8 @@ export default async function UpdateUserPage({
 }) {
   const { id } = await searchParams;
   if (!id) notFound();
+  const currentUser = await fetchCurrentUser();
+  if (!canEdit(currentUser, "users")) redirect("/home?error=forbidden");
 
   const [roles, user] = await Promise.all([getRoles(), getUserById(id)]);
   const flash = await peekFlash();

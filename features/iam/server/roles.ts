@@ -5,32 +5,30 @@ import { redirect } from "next/navigation";
 import { apiFetch } from "@/lib/api-fetch";
 import { setFlash } from "@/lib/flash";
 import { createRoleSchema, updateRoleSchema } from "@/features/iam/schemas";
-import { Role } from "@/types/role";
+import { roleSchema } from "@/types/role";
 
 export async function getRoles() {
   const res = await apiFetch("/api/roles");
 
   if (res.status === 401) redirect("/login");
+  if (res.status === 403) redirect("/home?error=forbidden");
   if (!res.ok) {
-    setFlash({ type: "error", message: "Failed to fetch roles." });
-    return;
+    throw new Error("Failed to fetch roles.");
   }
 
-  const roles = await res.json();
-  return roles as Role[];
+  return roleSchema.array().parse(await res.json());
 }
 
 export async function getRoleById(id: string) {
   const res = await apiFetch(`/api/roles/${id}`);
 
   if (res.status === 401) redirect("/login");
+  if (res.status === 403) redirect("/home?error=forbidden");
   if (!res.ok) {
-    setFlash({ type: "error", message: "Failed to fetch role." });
-    return;
+    throw new Error("Failed to fetch role.");
   }
 
-  const role = await res.json();
-  return role as Role;
+  return roleSchema.parse(await res.json());
 }
 
 export type RoleFieldErrors = Partial<{
@@ -49,12 +47,13 @@ export async function deleteRoleAction(
 ) {
   const res = await apiFetch(`/api/roles/${id}`, { method: "DELETE" });
 
+  if (res.status === 401) redirect("/login");
   if (!res.ok) {
-    setFlash({ type: "error", message: "Error deleting role." });
+    await setFlash({ type: "error", message: "Error deleting role." });
     redirect(returnTo);
   }
 
-  setFlash({ type: "success", message: "Role deleted successfully!" });
+  await setFlash({ type: "success", message: "Role deleted successfully!" });
   redirect(returnTo);
 }
 
@@ -79,12 +78,13 @@ export async function createRoleAction(
     body: JSON.stringify(parsed.data),
   });
 
+  if (res.status === 401) redirect("/login");
   if (!res.ok) {
-    setFlash({ type: "error", message: "Failed to create role." });
+    await setFlash({ type: "error", message: "Failed to create role." });
     return { ok: false, message: "Failed to create role." };
   }
 
-  setFlash({ type: "success", message: "Role created!" });
+  await setFlash({ type: "success", message: "Role created!" });
   redirect("/settings/roles");
 }
 
@@ -112,11 +112,12 @@ export async function updateRoleAction(
     body: JSON.stringify(payload),
   });
 
+  if (res.status === 401) redirect("/login");
   if (!res.ok) {
-    setFlash({ type: "error", message: "Failed to fetch role." });
+    await setFlash({ type: "error", message: "Failed to update role." });
     return { ok: false, message: "Failed to update role." };
   }
 
-  setFlash({ type: "success", message: "Role updated!" });
+  await setFlash({ type: "success", message: "Role updated!" });
   redirect("/settings/roles");
 }

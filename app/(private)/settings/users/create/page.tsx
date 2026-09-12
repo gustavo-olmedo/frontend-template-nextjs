@@ -1,6 +1,9 @@
 import { peekFlash } from "@/lib/flash";
 import { getRoles } from "@/features/iam";
 import { createUserAction } from "@/features/users";
+import { fetchCurrentUser } from "@/features/users/server/profile";
+import { canEdit } from "@/features/iam/server/rbac";
+import { redirect } from "next/navigation";
 
 import { FlashToaster } from "@/components/ui/flash-taster";
 import { UserForm } from "@/features/users/components/user-form";
@@ -13,6 +16,9 @@ import {
 } from "@/components/ui/card";
 
 export default async function CreateUserPage() {
+  const currentUser = await fetchCurrentUser();
+  if (!canEdit(currentUser, "users")) redirect("/home?error=forbidden");
+
   const roles = await getRoles();
   const flash = await peekFlash();
 

@@ -5,8 +5,9 @@ import { redirect } from "next/navigation";
 import { apiFetch } from "@/lib/api-fetch";
 import { setFlash } from "@/lib/flash";
 import { passwordSchema, profileInfoSchema } from "@/features/users/schemas";
+import { safeInternalPath } from "@/lib/safe-redirect";
 
-import type { User } from "@/types/user";
+import { userSchema } from "@/types/user";
 import type { ProfileInfoFormState } from "@/features/users/components/profile-info-form";
 import type { PasswordFormState } from "@/features/users/components/profile-password-form";
 import type { AvatarFormState } from "@/features/users/components/profile-image-form";
@@ -15,11 +16,9 @@ export async function fetchCurrentUser() {
   const res = await apiFetch("/api/user");
   if (res.status === 401) redirect("/login");
   if (!res.ok) {
-    setFlash({ type: "error", message: "Failed to fetch profile." });
-    return;
+    throw new Error("Failed to fetch the current user.");
   }
-  const user = await res.json();
-  return user as User;
+  return userSchema.parse(await res.json());
 }
 
 export async function updateProfileInfoAction(
@@ -32,7 +31,7 @@ export async function updateProfileInfoAction(
     return { ok: false, message: formErrors[0], fieldErrors };
   }
 
-  const res = await apiFetch("/api/users/info", {
+  const res = await apiFetch("/api/users/me/info", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(parsed.data),
@@ -40,15 +39,11 @@ export async function updateProfileInfoAction(
 
   if (res.status === 401) redirect("/login");
   if (!res.ok) {
-    setFlash({
-      type: "error",
-      message: "Failed to update profile information.",
-    });
     return { ok: false, message: "Failed to update profile information." };
   }
 
-  setFlash({ type: "success", message: "Profile updated." });
-  return { ok: true };
+  await setFlash({ type: "success", message: "Profile updated." });
+  redirect("/profile");
 }
 
 export async function updateProfilePasswordAction(
@@ -61,7 +56,7 @@ export async function updateProfilePasswordAction(
     return { ok: false, message: formErrors[0], fieldErrors };
   }
 
-  const res = await apiFetch("/api/users/password", {
+  const res = await apiFetch("/api/users/me/password", {
     method: "PATCH",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(parsed.data),
@@ -69,12 +64,11 @@ export async function updateProfilePasswordAction(
 
   if (res.status === 401) redirect("/login");
   if (!res.ok) {
-    setFlash({ type: "error", message: "Failed to update password." });
     return { ok: false, message: "Failed to update password." };
   }
 
-  setFlash({ type: "success", message: "Password updated." });
-  return { ok: true };
+  await setFlash({ type: "success", message: "Password updated." });
+  redirect("/profile");
 }
 
 // Avatar (multipart)
@@ -104,17 +98,16 @@ export async function updateProfileAvatarAction(
   const body = new FormData();
   body.set("avatar", file, file.name);
 
-  const res = await apiFetch("/api/users/avatar", {
+  const res = await apiFetch("/api/users/me/avatar", {
     method: "PATCH",
     body,
   });
 
   if (res.status === 401) redirect("/login");
   if (!res.ok) {
-    setFlash({ type: "error", message: "Failed to update profile image." });
     return { ok: false, message: "Failed to update profile image." };
   }
 
-  setFlash({ type: "success", message: "Profile photo updated." });
-  return { ok: true };
+  await setFlash({ type: "success", message: "Profile photo updated." });
+  redirect(safeInternalPath(returnTo, "/profile"));
 }

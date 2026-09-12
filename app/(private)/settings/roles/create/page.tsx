@@ -2,13 +2,19 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 
 import { createRoleAction, getPermissions } from "@/features/iam";
+import { fetchCurrentUser } from "@/features/users/server/profile";
+import { canEdit } from "@/features/iam/server/rbac";
 import { peekFlash } from "@/lib/flash";
+import { redirect } from "next/navigation";
 
 import { Button } from "@/components/ui/button";
 import { FlashToaster } from "@/components/ui/flash-taster";
 import { RoleForm } from "@/features/iam/components/role-form";
 
 export default async function CreateRolePage() {
+  const currentUser = await fetchCurrentUser();
+  if (!canEdit(currentUser, "roles")) redirect("/home?error=forbidden");
+
   const [permissions, flash] = await Promise.all([
     getPermissions(),
     peekFlash(),

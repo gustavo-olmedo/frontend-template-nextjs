@@ -3,14 +3,20 @@ import { Plus } from "lucide-react";
 
 import { getRoles } from "@/features/iam";
 import { peekFlash } from "@/lib/flash";
+import { fetchCurrentUser } from "@/features/users/server/profile";
+import { canEdit } from "@/features/iam/server/rbac";
 
 import { Button } from "@/components/ui/button";
 import { FlashToaster } from "@/components/ui/flash-taster";
 import { RolesList } from "@/features/iam/components/roles-list";
 
 export default async function RolesPage() {
-  const roles = await getRoles();
-  const flash = await peekFlash();
+  const [roles, currentUser, flash] = await Promise.all([
+    getRoles(),
+    fetchCurrentUser(),
+    peekFlash(),
+  ]);
+  const mayEdit = canEdit(currentUser, "roles");
   return (
     <>
       <FlashToaster flash={flash} />
@@ -23,15 +29,17 @@ export default async function RolesPage() {
                 Manage roles and their permissions
               </p>
             </div>
-            <Link href="/settings/roles/create">
-              <Button className="cursor-pointer">
-                <Plus className="w-4 h-4 mr-2" />
-                Create Role
-              </Button>
-            </Link>
+            {mayEdit && (
+              <Link href="/settings/roles/create">
+                <Button className="cursor-pointer">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create Role
+                </Button>
+              </Link>
+            )}
           </div>
 
-          <RolesList roles={roles} />
+          <RolesList roles={roles} canEdit={mayEdit} />
         </div>
       </div>
     </>

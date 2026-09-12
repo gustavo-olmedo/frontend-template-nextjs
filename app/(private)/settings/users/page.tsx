@@ -3,6 +3,8 @@ import { Plus } from "lucide-react";
 
 import { peekFlash } from "@/lib/flash";
 import { listUsers } from "@/features/users";
+import { fetchCurrentUser } from "@/features/users/server/profile";
+import { canEdit } from "@/features/iam/server/rbac";
 
 import { Button } from "@/components/ui/button";
 import { FlashToaster } from "@/components/ui/flash-taster";
@@ -16,8 +18,12 @@ export default async function UsersPage({
   const sp = await searchParams;
   const page = Number(sp.page ?? "1");
   const search = sp.search ?? "";
-  const result = await listUsers({ search, page });
-  const flash = await peekFlash();
+  const [result, currentUser, flash] = await Promise.all([
+    listUsers({ search, page }),
+    fetchCurrentUser(),
+    peekFlash(),
+  ]);
+  const mayEdit = canEdit(currentUser, "users");
 
   return (
     <>
@@ -31,15 +37,17 @@ export default async function UsersPage({
                 List, create and update users
               </p>
             </div>
-            <Button asChild>
-              <Link className="btn" href="/settings/users/create">
-                <Plus className="h-4 w-4" />
-                Create User
-              </Link>
-            </Button>
+            {mayEdit && (
+              <Button asChild>
+                <Link className="btn" href="/settings/users/create">
+                  <Plus className="h-4 w-4" />
+                  Create User
+                </Link>
+              </Button>
+            )}
           </div>
 
-          <UsersTable data={result?.data} meta={result?.meta} />
+          <UsersTable data={result.data} meta={result.meta} canEdit={mayEdit} />
         </div>
       </div>
     </>

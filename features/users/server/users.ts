@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 
 import { apiFetch } from "@/lib/api-fetch";
-import { User } from "@/types/user";
+import { userSchema } from "@/types/user";
 import { UserFormState } from "@/features/users/components/user-form";
 import { setFlash } from "@/lib/flash";
 import { createUserSchema, updateUserSchema } from "@/features/users/schemas";
@@ -15,26 +15,25 @@ export async function listUsers(params: { search?: string; page?: number }) {
 
   const res = await apiFetch(`/api/users?${queryString.toString()}`);
   if (res.status === 401) redirect("/login");
+  if (res.status === 403) redirect("/home?error=forbidden");
   if (!res.ok) {
-    setFlash({ type: "error", message: "Failed to fetch users." });
-    return;
+    throw new Error("Failed to fetch users.");
   }
 
   const { data, meta } = await res.json();
-  return { data, meta };
+  return { data: userSchema.array().parse(data), meta };
 }
 
 export async function getUserById(id: string) {
   const res = await apiFetch(`/api/users/${id}`);
 
   if (res.status === 401) redirect("/login");
+  if (res.status === 403) redirect("/home?error=forbidden");
   if (!res.ok) {
-    setFlash({ type: "error", message: "Failed to fetch user." });
-    return;
+    throw new Error("Failed to fetch user.");
   }
 
-  const user = await res.json();
-  return user as User;
+  return userSchema.parse(await res.json());
 }
 
 export async function deleteUserAction(id: string) {
@@ -42,11 +41,11 @@ export async function deleteUserAction(id: string) {
 
   if (res.status === 401) redirect("/login");
   if (!res.ok) {
-    setFlash({ type: "error", message: "Error deleting user." });
+    await setFlash({ type: "error", message: "Error deleting user." });
     return;
   }
 
-  setFlash({ type: "success", message: "User deleted successfully!" });
+  await setFlash({ type: "success", message: "User deleted successfully!" });
 }
 
 export async function createUserAction(
@@ -65,12 +64,13 @@ export async function createUserAction(
     body: JSON.stringify(parsed.data),
   });
 
+  if (res.status === 401) redirect("/login");
   if (!res.ok) {
-    setFlash({ type: "error", message: "Failed to create user." });
+    await setFlash({ type: "error", message: "Failed to create user." });
     return { ok: false, message: "Failed to create user." };
   }
 
-  setFlash({ type: "success", message: "User created!" });
+  await setFlash({ type: "success", message: "User created!" });
   redirect("/settings/users");
 }
 
@@ -91,11 +91,12 @@ export async function updateUserAction(
     body: JSON.stringify(rest),
   });
 
+  if (res.status === 401) redirect("/login");
   if (!res.ok) {
-    setFlash({ type: "error", message: "Failed to update user." });
+    await setFlash({ type: "error", message: "Failed to update user." });
     return { ok: false, message: "Failed to update user." };
   }
 
-  setFlash({ type: "success", message: "User updated!" });
+  await setFlash({ type: "success", message: "User updated!" });
   redirect("/settings/users");
 }

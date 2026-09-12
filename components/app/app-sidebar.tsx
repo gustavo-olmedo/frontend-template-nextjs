@@ -14,14 +14,10 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { useCurrentUser } from "@/features/iam/providers/current-user-provider";
+import { canView } from "@/features/iam/server/rbac";
 
 // This is sample data.
 const data = {
-  user: {
-    name: "shadcn",
-    email: "m@example.com",
-    avatar: "/avatars/shadcn.jpg",
-  },
   teams: [
     {
       name: "Acme Inc",
@@ -50,13 +46,24 @@ const data = {
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const user = useCurrentUser();
+  const navItems = data.navMain
+    .map((section) => ({
+      ...section,
+      items: section.items.filter((item) => {
+        if (item.url === "/settings/users") return canView(user, "users");
+        if (item.url === "/settings/roles") return canView(user, "roles");
+        return true;
+      }),
+    }))
+    .filter((section) => section.items.length > 0);
+
   return (
     <Sidebar collapsible="icon" {...props}>
       <SidebarHeader>
         <TeamSwitcher teams={data.teams} />
       </SidebarHeader>
       <SidebarContent>
-        <NavMain items={data.navMain} />
+        <NavMain items={navItems} />
       </SidebarContent>
       <SidebarFooter>
         <NavUser user={user} />

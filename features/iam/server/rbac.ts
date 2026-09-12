@@ -1,9 +1,14 @@
-"use server";
+import type { User } from "@/types/user";
 
-import { User } from "@/types/user";
-
-export async function can(user: User | null | undefined, permission: string) {
+export function can(user: User | null | undefined, permission: string) {
   if (!user?.role) return false;
-  if (user?.role.permissions?.some((p) => p.name === permission)) return true;
-  return false;
+  return user.role.permissions?.some((p) => p.name === permission) ?? false;
+}
+
+export function canView(user: User | null | undefined, resource: string) {
+  return can(user, `view_${resource}`) || can(user, `edit_${resource}`);
+}
+
+export function canEdit(user: User | null | undefined, resource: string) {
+  return can(user, `edit_${resource}`);
 }

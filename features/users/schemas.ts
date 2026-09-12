@@ -29,8 +29,8 @@ export const profileInfoSchema = z.object({
 
 export const passwordSchema = z
   .object({
-    password: z.string().min(6),
-    passwordConfirm: z.string().min(6),
+    password: z.string().min(8),
+    passwordConfirm: z.string().min(8),
   })
   .refine((d) => d.password === d.passwordConfirm, {
     message: "Passwords do not match",

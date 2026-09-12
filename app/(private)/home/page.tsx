@@ -3,8 +3,20 @@ import React from "react";
 import { FlashToaster } from "@/components/ui/flash-taster";
 import { peekFlash } from "@/lib/flash";
 
-export default async function Home() {
-  const flash = await peekFlash();
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ error?: string }>;
+}) {
+  const { error } = await searchParams;
+  const flash =
+    error === "forbidden"
+      ? {
+          id: "forbidden",
+          type: "error" as const,
+          message: "You do not have permission to access that page.",
+        }
+      : await peekFlash();
 
   return (
     <>
