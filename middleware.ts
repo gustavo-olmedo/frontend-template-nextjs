@@ -69,6 +69,6 @@ function redirectToLogin(request: NextRequest) {
 
 export const config = {
   matcher: [
-    "/((?!api/auth|_next/static|_next/image|favicon.ico|.*\\..*).*)",
+    "/((?!api/auth|api/devices/heartbeat|_next/static|_next/image|favicon.ico|.*\\..*).*)",
   ],
 };

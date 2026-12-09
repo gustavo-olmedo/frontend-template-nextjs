@@ -14,7 +14,7 @@ import {
   SidebarRail,
 } from "@/components/ui/sidebar";
 import { useCurrentUser } from "@/features/iam/providers/current-user-provider";
-import { canView } from "@/features/iam/server/rbac";
+import { canView, isAdmin } from "@/features/iam/server/rbac";
 
 // This is sample data.
 const data = {
@@ -39,6 +39,10 @@ const data = {
           title: "Roles",
           url: "/settings/roles",
         },
+        {
+          title: "Devices",
+          url: "/settings/devices",
+        },
       ],
     },
   ],
@@ -52,6 +56,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       items: section.items.filter((item) => {
         if (item.url === "/settings/users") return canView(user, "users");
         if (item.url === "/settings/roles") return canView(user, "roles");
+        if (item.url === "/settings/devices") return isAdmin(user);
         return true;
       }),
     }))

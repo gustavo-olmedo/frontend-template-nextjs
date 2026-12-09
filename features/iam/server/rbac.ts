@@ -12,3 +12,7 @@ export function canView(user: User | null | undefined, resource: string) {
 export function canEdit(user: User | null | undefined, resource: string) {
   return can(user, `edit_${resource}`);
 }
+
+export function isAdmin(user: User | null | undefined) {
+  return user?.role?.name.toLowerCase() === "admin";
+}

@@ -88,10 +88,14 @@ test("keeps administration read-only for a regular user", async ({ page }) => {
   );
 
   await login(page, regularEmail!, regularPassword!);
+  await expect(page.getByRole("link", { name: "Devices" })).toHaveCount(0);
   await page.getByRole("link", { name: "Users" }).click();
   await expect(page.getByRole("link", { name: "Create User" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Edit" })).toHaveCount(0);
 
   await page.goto("/settings/users/create");
+  await expect(page).toHaveURL(/\/home\?error=forbidden$/);
+
+  await page.goto("/settings/devices");
   await expect(page).toHaveURL(/\/home\?error=forbidden$/);
 });

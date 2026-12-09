@@ -8,6 +8,7 @@ import { AppBreadcrumb } from "@/components/app/app-breadcrumb";
 import { fetchCurrentUser } from "@/features/users/server/profile";
 import { CurrentUserProvider } from "@/features/iam/providers/current-user-provider";
 import { Suspense } from "react";
+import { DeviceHeartbeat } from "@/components/app/device-heartbeat";
 
 export default async function PrivateLayout({
   children,
@@ -20,6 +21,7 @@ export default async function PrivateLayout({
 
   return (
     <CurrentUserProvider value={user}>
+      <DeviceHeartbeat />
       <div className="relative flex min-h-screen">
         <AppNavbar user={user} />
         <SidebarProvider>

@@ -20,6 +20,7 @@ type RemoveDialogProps = {
   onConfirm: () => void;
   trigger?: ReactNode;
   extraInfo?: ReactNode;
+  confirmLabel?: string;
 };
 
 export function RemoveDialog({
@@ -28,6 +29,7 @@ export function RemoveDialog({
   onConfirm,
   trigger,
   extraInfo,
+  confirmLabel = "Delete",
 }: RemoveDialogProps) {
   const [open, setOpen] = useState(false);
 
@@ -61,7 +63,7 @@ export function RemoveDialog({
               setOpen(false);
             }}
           >
-            Delete
+            {confirmLabel}
           </Button>
         </DialogFooter>
       </DialogContent>
